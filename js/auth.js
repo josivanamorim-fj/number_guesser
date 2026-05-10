@@ -7,11 +7,14 @@ import {
   signOut as fbSignOut
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 import { app } from './firebase-config.js';
+import { devCredentials } from './config.js';
 
 const auth = getAuth(app);
 
-const DEV_EMAIL = 'admin@numberguesser.local';
-const DEV_PASSWORD = 'admin123';
+// Credenciais do dev account vêm do config.js (gitignored). Quando ausentes,
+// o login dev simplesmente falha — preferível a hardcode no código público.
+const DEV_EMAIL = devCredentials?.email || '';
+const DEV_PASSWORD = devCredentials?.password || '';
 
 export const signIn = async (username, isDeveloper = false) => {
   const credential = isDeveloper

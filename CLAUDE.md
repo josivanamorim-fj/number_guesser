@@ -113,3 +113,10 @@ Tokens em `styles/tokens.css` — paleta CRT (`--bg-deep #0A0E0E`, `--fg-phospho
 - Projeto Firebase: `number-guesser-63f12` (vide `.firebaserc`).
 - Hosting rewrite `**` → `/index.html` — links profundos a `/pages/...` precisam vir com `.html` explícito.
 - Deploy completo precisa subir hosting **e** regras: `firebase deploy` (sem `--only`) ou `firebase deploy --only hosting,database`.
+
+## Dívidas conhecidas (security/privacy)
+
+1. **Chaves Firebase já expostas no histórico**: `.env` foi versionado em commits antigos (`d55cb52`, `c94b3be`) com `FIREBASE_API_KEY` e demais identificadores. **Antes de qualquer merge em produção**, rotacionar as chaves no Firebase Console e atualizar `js/config.js` local + `FIREBASE_CONFIG_JSON` no GitHub Secrets.
+2. **Credenciais do dev account em código client**: `js/config.js` (gitignored) contém `devCredentials.email` e `password` para o login dev. JS roda no browser — qualquer usuário inspeciona. Para gate real, migrar para custom claims no Firebase Auth (verificar `auth.token.admin === true` em vez de email-senha conhecido).
+3. **Vazamento do número secreto via leitura do RTDB**: `database.rules.json` permite que qualquer autenticado leia `rooms/*/playerNumbers`. A mecânica atual depende do client conhecer o número do oponente para calcular `hits` localmente. Resolver de verdade exige mover `contarAcertos` para Cloud Function que recebe palpite e devolve hits, mantendo o número secreto apenas no servidor.
+4. **Cleanup oportunista é qualquer-um-deleta**: `purgeStaleWaitingRooms` é executado por qualquer cliente que abre o lobby. Aceitável para uso casual; abuso possível.
