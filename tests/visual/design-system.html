@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0E0E">
+  <title>Design System — Number Guesser</title>
+  <link rel="stylesheet" href="../../styles/tokens.css">
+  <link rel="stylesheet" href="../../styles/base.css">
+  <link rel="stylesheet" href="../../styles/components.css">
+  <link rel="stylesheet" href="../../styles/effects.css">
+</head>
+<body class="crt">
+  <main class="container">
+    <h1>4 Dígitos · Design System</h1>
+    <p class="card__meta">Arcade Retrô · CRT phosphor · mobile-first</p>
+
+    <section class="card" style="margin-block: var(--space-6);">
+      <h2 class="card__title">Botões</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: var(--space-3);">
+        <button class="btn btn--primary">Entrar</button>
+        <button class="btn">Default</button>
+        <button class="btn btn--ghost">Ghost</button>
+        <button class="btn btn--danger">Sair</button>
+        <button class="btn" disabled>Disabled</button>
+      </div>
+    </section>
+
+    <section class="card" style="margin-block: var(--space-6);">
+      <h2 class="card__title">Inputs</h2>
+      <div class="field">
+        <label class="field__label" for="demo-name">Nome</label>
+        <input id="demo-name" type="text" placeholder="Seu nome">
+        <span class="field__hint">3 a 20 caracteres.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="demo-digits">Palpite</label>
+        <input id="demo-digits" class="input--digit-display" inputmode="numeric" pattern="\d{4}" maxlength="4" value="1234">
+      </div>
+    </section>
+
+    <section class="card" style="margin-block: var(--space-6);">
+      <h2 class="card__title">Status banners</h2>
+      <div style="display: grid; gap: var(--space-3);">
+        <div class="status-banner status-banner--mine">Sua vez · faça um palpite</div>
+        <div class="status-banner status-banner--opponent">Aguardando oponente</div>
+        <div class="status-banner status-banner--over">Fim de jogo</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-block: var(--space-6);">
+      <h2 class="card__title">Tabs</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true">Meus palpites</button>
+        <button class="tab" role="tab" aria-selected="false">Oponente</button>
+      </div>
+      <div class="tabpanel" data-active="true">
+        <table class="guess-table">
+          <thead><tr><th>Palpite</th><th>Acertos</th></tr></thead>
+          <tbody>
+            <tr><td>1234</td><td>2</td></tr>
+            <tr><td>5678</td><td>0</td></tr>
+            <tr><td>9012</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-block: var(--space-6);">
+      <h2 class="card__title">Toast</h2>
+      <div class="toast-host" style="position: static; transform: none; width: 100%;">
+        <div class="toast toast--success" data-visible="true">Você acertou 3 dígitos</div>
+        <div class="toast toast--warn" data-visible="true">Vez do oponente</div>
+        <div class="toast toast--danger" data-visible="true">Palpite inválido</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-block: var(--space-6);">
+      <h2 class="card__title">Konami code</h2>
+      <p>Pressione <span class="kbd">↑</span> <span class="kbd">↑</span> <span class="kbd">↓</span> <span class="kbd">↓</span> <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">B</span> <span class="kbd">A</span> para intensificar o tubo.</p>
+    </section>
+  </main>
+</body>
+</html>

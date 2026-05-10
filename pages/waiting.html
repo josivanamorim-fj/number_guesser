@@ -2,339 +2,104 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#3B82F6">
-  <meta name="description" content="Jogo dos 4 Dígitos - Aguardando Jogador">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0E0E">
+  <meta name="description" content="Jogo dos 4 Dígitos — escolha seu número.">
   <link rel="manifest" href="../manifest.json">
   <link rel="apple-touch-icon" href="../icons/icon-192x192.png">
-  <title>Jogo dos 4 Dígitos - Aguardando Jogador</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css">
+  <link rel="icon" type="image/png" href="../icons/icon-192x192.png">
+  <title>4 Dígitos · Aguardando</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/effects.css">
   <style>
-    /* Reset e estilos base */
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      background: var(--background-color);
+    .digit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-2);
     }
-
-    .container {
-      width: 100%;
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 1rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    h1 {
-      font-size: 1.5rem;
+    .digit-grid input {
       text-align: center;
-      margin: 1rem 0;
-      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: var(--fs-2xl);
+      letter-spacing: 0;
+      padding: var(--space-3) 0;
     }
-
-    /* Container principal */
-    .waiting-container {
-      background: var(--card-background);
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-      padding: 1.5rem;
-      margin: 1rem auto;
-      width: 100%;
-      max-width: 500px;
-    }
-
-    /* Mensagem de redirecionamento */
-    #redirectingMessage {
-      background-color: #10B981;
-      color: white;
-      padding: 1rem;
-      border-radius: var(--border-radius);
-      margin-bottom: 1.5rem;
-      text-align: center;
-      font-weight: 500;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.7; }
-      100% { opacity: 1; }
-    }
-
-    /* Informações da sala */
-    .room-info {
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      border: 1px solid var(--border-color);
-      padding: 1.25rem;
-      margin-bottom: 1.5rem;
-      text-align: center;
-    }
-
-    .room-name {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--primary-color);
-      margin-bottom: 0.5rem;
-    }
-
-    .room-creator {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    /* Input de número */
-    .number-input-container {
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      border: 1px solid var(--border-color);
-      padding: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .number-input-container h3 {
-      text-align: center;
-      margin-bottom: 1rem;
-      color: var(--text-primary);
-      font-size: 1.1rem;
-    }
-
-    .number-input {
-      display: flex;
-      gap: 0.5rem;
-      justify-content: center;
-      margin: 1rem 0;
-    }
-
-    .number-input input {
-      width: 50px;
-      height: 50px;
-      text-align: center;
-      font-size: 1.5rem;
-      border: 2px solid var(--border-color);
-      border-radius: var(--border-radius);
-      background: var(--card-background);
-      color: var(--text-color);
-      transition: all 0.2s ease;
-    }
-
-    @media (min-width: 768px) {
-      .number-input input {
-        width: 60px;
-        height: 60px;
-        font-size: 1.75rem;
-      }
-    }
-
-    .number-input input:focus {
-      outline: none;
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-    }
-
-    .number-input input:disabled {
-      background: var(--input-background);
-      cursor: not-allowed;
-      opacity: 0.7;
-    }
-
-    /* Botões de ação */
-    .number-actions {
-      display: flex;
-      gap: 1rem;
-      justify-content: center;
-      margin-top: 1rem;
-    }
-
-    .btn-generate, .btn-confirm {
-      padding: 0.75rem 1.5rem;
-      border-radius: var(--border-radius);
-      font-weight: 500;
-      transition: all 0.2s ease;
-      cursor: pointer;
-      border: none;
-      font-size: 1rem;
-    }
-
-    .btn-generate {
-      background: var(--primary-color);
-      color: white;
-    }
-
-    .btn-generate:hover {
-      background: var(--primary-color-dark);
-    }
-
-    .btn-confirm {
-      background: #22C55E;
-      color: white;
-    }
-
-    .btn-confirm:hover {
-      background: #16A34A;
-    }
-
-    .btn-confirm:disabled {
-      background: #9CA3AF;
-      cursor: not-allowed;
-    }
-
-    /* Lista de jogadores */
     .player-list {
-      margin: 1.5rem 0;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--space-2);
     }
-
-    .player-item {
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      padding: 1rem;
-      margin-bottom: 0.75rem;
-      transition: all 0.3s ease;
-      border-left: 4px solid var(--text-muted);
-    }
-
-    .player-item.ready {
-      border-left-color: #22C55E;
-    }
-
-    .player-item.waiting {
-      border-left-color: var(--primary-color);
-      opacity: 0.7;
-    }
-
-    .player-info {
+    .player-list li {
       display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+      justify-content: space-between;
       align-items: center;
+      padding: var(--space-3) var(--space-4);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-crt);
+      border-radius: var(--radius-md);
+      font-family: var(--font-display);
+      letter-spacing: 0.05em;
     }
-
-    .player-name {
-      font-weight: 600;
-      color: var(--text-primary);
-      font-size: 1.1rem;
-    }
-
-    .player-status {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .status-icon {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background-color: var(--text-muted);
-    }
-
-    .ready .status-icon {
-      background-color: #22C55E;
-    }
-
-    .waiting .status-icon {
-      background-color: var(--primary-color);
-    }
-
-    .player-number-status {
-      font-size: 0.875rem;
-      color: var(--text-muted);
-    }
-
-    /* Botão cancelar */
-    .cancel-btn {
-      width: 100%;
-      padding: 0.75rem;
-      background: #EF4444;
-      color: white;
-      border: none;
-      border-radius: var(--border-radius);
-      font-weight: 500;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-      margin-top: 1rem;
-    }
-
-    .cancel-btn:hover {
-      background: #DC2626;
-    }
-
-    /* Mensagens de erro */
-    .error-message {
-      color: #EF4444;
-      text-align: center;
-      margin-top: 0.75rem;
-      font-size: 0.875rem;
-    }
-
-    /* Responsividade */
-    @media (max-width: 480px) {
-      .waiting-container {
-        padding: 1rem;
-      }
-
-      .number-input {
-        gap: 0.25rem;
-      }
-
-      .number-input input {
-        width: 45px;
-        height: 45px;
-        font-size: 1.25rem;
-      }
-
-      .number-actions {
-        flex-direction: column;
-      }
-
-      .btn-generate, .btn-confirm {
-        width: 100%;
-      }
+    .player-list li[data-ready='true'] {
+      border-color: var(--fg-phosphor);
+      color: var(--fg-phosphor);
+      box-shadow: var(--glow-soft);
     }
   </style>
 </head>
-<body>
-  <script>
-    // Código para verificar se devemos redirecionar para a página de jogo
-    // quando a página for carregada (para garantir que o redirecionamento funcione)
-    window.addEventListener('DOMContentLoaded', async () => {
-      const currentRoom = localStorage.getItem('currentRoom');
-      if (currentRoom) {
-        try {
-          // Importações necessárias
-          const { getDatabase, ref, get } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js");
-          const { app } = await import('../js/firebase-config.js');
-          
-          const database = getDatabase(app);
-          const roomRef = ref(database, `rooms/${currentRoom}`);
-          
-          const snapshot = await get(roomRef);
-          const roomData = snapshot.val();
-          
-          if (roomData && roomData.status === 'playing') {
-            console.log('Sala já em jogo, redirecionando...');
-            window.location.href = 'game.html';
-          }
-        } catch (error) {
-          console.error('Erro ao verificar status da sala:', error);
-        }
-      }
-    });
-  </script>
-  <script type="module">
-    import { observeRoom, deleteRoom, setPlayerNumber, checkGameStart } from '../js/firebase-operations.js';
-    import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-    import { database } from '../js/firebase-config.js';
+<body class="crt">
+  <main class="container">
+    <header style="margin-bottom: var(--space-5);">
+      <h1 style="font-size: var(--fs-xl); margin: 0;">Sala <span id="roomName" class="pulse">…</span></h1>
+      <p class="card__meta">Defina seu número secreto. A partida começa quando ambos estiverem prontos.</p>
+    </header>
 
-    // Verificar se o usuário está logado e em uma sala
+    <section class="card" aria-labelledby="numberFormTitle">
+      <h2 id="numberFormTitle" class="card__title" style="font-size: var(--fs-md);">Seu número secreto</h2>
+      <form id="numberForm" novalidate>
+        <fieldset class="field" style="border:0; padding:0; margin: 0 0 var(--space-3);">
+          <legend class="field__label" style="margin-bottom: var(--space-2);">4 dígitos</legend>
+          <div class="digit-grid" id="digitGrid" role="group" aria-label="Quatro dígitos do número secreto"></div>
+          <span class="field__hint">Repetições são permitidas.</span>
+          <span class="field__error" id="numberError"></span>
+        </fieldset>
+        <div style="display:grid; gap: var(--space-2);">
+          <button type="button" id="randomBtn" class="btn btn--ghost btn--block">Sortear aleatoriamente</button>
+          <button type="submit" id="confirmBtn" class="btn btn--primary btn--block">Confirmar e aguardar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" style="margin-top: var(--space-4);" aria-labelledby="playersTitle">
+      <h2 id="playersTitle" class="card__title" style="font-size: var(--fs-md);">Jogadores</h2>
+      <ul class="player-list" id="playerList">
+        <li data-ready="false"><span>Você</span><span id="status-self">aguardando</span></li>
+        <li data-ready="false"><span>Oponente</span><span id="status-opp">aguardando entrada</span></li>
+      </ul>
+    </section>
+
+    <nav style="margin-top: var(--space-4);">
+      <button type="button" id="leaveBtn" class="btn btn--danger btn--block">Sair desta sala</button>
+    </nav>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+    import { getDatabase } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+    import { firebaseConfig } from '../js/config.js';
+    import { observeRoom, setPlayerNumber, deleteRoom } from '../js/firebase-operations.js';
+    import { toast } from '../js/toast.js';
+    import { validarPalpite } from '../js/game-logic.js';
+    import { attachPresence, clearRoomDisconnectGuard } from '../js/presence.js';
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+    let presenceDispose = null;
+
     const username = localStorage.getItem('username');
     const currentRoom = localStorage.getItem('currentRoom');
     const userUid = localStorage.getItem('userUid');
@@ -343,248 +108,132 @@
       window.location.href = '../index.html';
     }
 
-    console.log('Inicializando sala de espera:', {
-      username,
-      currentRoom,
-      userUid
-    });
-
-    // Elementos da interface
-    const numberInputs = Array.from({ length: 4 }, (_, i) => {
+    const grid = document.getElementById('digitGrid');
+    const inputs = [];
+    for (let i = 0; i < 4; i++) {
       const input = document.createElement('input');
       input.type = 'text';
+      input.inputMode = 'numeric';
       input.maxLength = 1;
-      input.pattern = '[0-9]';
+      input.pattern = '\\d';
       input.required = true;
-      input.dataset.index = i;
-      return input;
-    });
-
-    const numberInputContainer = document.getElementById('numberInputContainer');
-    numberInputs.forEach(input => numberInputContainer.appendChild(input));
-
-    // Função para gerar número aleatório
-    function generateRandomNumber() {
-      const number = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-      numberInputs.forEach((input, i) => {
-        input.value = number[i];
-      });
+      input.autocomplete = 'off';
+      input.setAttribute('aria-label', `Dígito ${i + 1}`);
+      input.dataset.index = String(i);
+      grid.appendChild(input);
+      inputs.push(input);
     }
 
-    // Função para validar número
-    function validateNumber() {
-      const number = numberInputs.map(input => input.value).join('');
-      return /^\d{4}$/.test(number);
-    }
-
-    // Eventos dos inputs
-    numberInputs.forEach((input, index) => {
-      input.addEventListener('input', (e) => {
-        const value = e.target.value;
-        if (value.length === 1 && index < 3) {
-          numberInputs[index + 1].focus();
-        }
+    inputs.forEach((input, idx) => {
+      input.addEventListener('input', () => {
+        // Mantém apenas dígito
+        input.value = input.value.replace(/\D/g, '').slice(0, 1);
+        if (input.value && idx < 3) inputs[idx + 1].focus();
       });
-
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Backspace' && !value && index > 0) {
-          numberInputs[index - 1].focus();
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Backspace' && !input.value && idx > 0) {
+          inputs[idx - 1].focus();
         }
+        if (event.key === 'ArrowLeft' && idx > 0) inputs[idx - 1].focus();
+        if (event.key === 'ArrowRight' && idx < 3) inputs[idx + 1].focus();
       });
     });
 
-    // Evento do botão gerar
-    document.getElementById('generateBtn').addEventListener('click', generateRandomNumber);
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      const value = Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+      inputs.forEach((input, i) => { input.value = value[i]; });
+      inputs[3].focus();
+    });
 
-    // Observar mudanças na sala
-    let redirectionInProgress = false;
-    const unsubscribe = observeRoom(currentRoom, (roomData) => {
+    const errorEl = document.getElementById('numberError');
+    const confirmBtn = document.getElementById('confirmBtn');
+
+    document.getElementById('numberForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      errorEl.textContent = '';
+      const value = inputs.map((i) => i.value).join('');
+      if (!validarPalpite(value)) {
+        errorEl.textContent = 'Preencha 4 dígitos numéricos.';
+        return;
+      }
+      confirmBtn.disabled = true;
+      try {
+        await setPlayerNumber(currentRoom, value);
+        toast('Número confirmado. Aguardando oponente.', { tone: 'success' });
+        inputs.forEach((i) => { i.disabled = true; });
+        document.getElementById('randomBtn').disabled = true;
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = err.message || 'Erro ao confirmar número.';
+        confirmBtn.disabled = false;
+      }
+    });
+
+    let redirected = false;
+    let presenceArmed = false;
+    observeRoom(currentRoom, (roomData) => {
       if (!roomData) {
-        console.error('Sala não encontrada');
-        window.location.href = 'lobby.html';
+        toast('Sala foi encerrada.', { tone: 'warn' });
+        setTimeout(() => { window.location.href = 'lobby.html'; }, 1200);
         return;
       }
+      document.getElementById('roomName').textContent = roomData.name || '';
 
-      console.log('Dados da sala atualizados:', roomData);
-
-      // Verificar se o jogo começou primeiro
-      if (roomData.status === 'playing' && !redirectionInProgress) {
-        console.log('Jogo iniciado, redirecionando para game.html...', roomData);
-        
-        // Evitar múltiplos redirecionamentos
-        redirectionInProgress = true;
-        
-        // Armazenar dados do jogo no localStorage para acesso na próxima página
-        localStorage.setItem('gameStarted', 'true');
-        localStorage.setItem('gameData', JSON.stringify({
-          roomId: currentRoom,
-          playerNumbers: roomData.playerNumbers,
-          status: 'playing',
-          startTime: roomData.gameStarted
-        }));
-        
-        // Exibir mensagem de redirecionamento
-        document.getElementById('redirectingMessage').style.display = 'block';
-        
-        // Usar uma abordagem diferente para o redirecionamento
-        // Isso evita problemas de cache e histórico do navegador
-        const gameUrl = new URL('game.html', window.location.href);
-        gameUrl.searchParams.set('t', Date.now()); // Evitar cache
-        
-        // Criar um formulário e enviar para a página de jogo
-        const form = document.createElement('form');
-        form.method = 'GET';
-        form.action = gameUrl.toString();
-        document.body.appendChild(form);
-        
-        console.log('Redirecionando via formulário para:', gameUrl.toString());
-        form.submit();
-        
-        return;
-      }
-
-      // Atualizar informações da sala
-      const roomNameElement = document.getElementById('roomName');
-      const creatorNameElement = document.getElementById('creatorName');
-      if (roomNameElement) roomNameElement.textContent = roomData.name || '';
-      if (creatorNameElement) creatorNameElement.textContent = roomData.creator || '';
-
-      // Atualizar status dos jogadores
-      const playerStatuses = roomData.playerStatus || {};
-      const playerNumbers = roomData.playerNumbers || {};
       const players = roomData.players || {};
-      
-      // Atualizar informações do jogador 1
-      const player1NameEl = document.getElementById('player1Name');
-      const player1StatusEl = document.getElementById('player1Status');
-      const player1NumberEl = document.getElementById('player1Number');
-      const player1Item = document.getElementById('player1');
-      
-      if (player1NameEl && players['0']) {
-        player1NameEl.textContent = players['0'] === userUid ? 'Você' : 'Jogador 1';
+      const statuses = roomData.playerStatus || {};
+      const myIndex = Object.entries(players).find(([, uid]) => uid === userUid)?.[0];
+      const oppIndex = myIndex === '0' ? '1' : '0';
+
+      // Marca presença na primeira leitura. Se sou o criador sozinho,
+      // o onDisconnect remove a sala inteira para evitar órfãs no lobby.
+      if (!presenceArmed && myIndex) {
+        presenceArmed = true;
+        const isSoloCreator = myIndex === '0' && !players['1'];
+        presenceDispose = attachPresence(database, currentRoom, myIndex, {
+          removeRoomIfSolo: isSoloCreator
+        });
       }
-      if (player1StatusEl) {
-        const status = playerStatuses['0'] || 'aguardando';
-        player1StatusEl.textContent = status === 'ready' ? 'Pronto' : 'Escolhendo número';
-        player1Item?.classList.toggle('ready', status === 'ready');
-      }
-      if (player1NumberEl) {
-        player1NumberEl.textContent = playerNumbers['0'] ? 'Número definido' : 'Aguardando número';
+      // Quando o segundo jogador entra, criador não deve mais derrubar a sala.
+      if (myIndex === '0' && players['1']) {
+        clearRoomDisconnectGuard(database, currentRoom);
       }
 
-      // Atualizar informações do jogador 2
-      const player2NameEl = document.getElementById('player2Name');
-      const player2StatusEl = document.getElementById('player2Status');
-      const player2NumberEl = document.getElementById('player2Number');
-      const player2Item = document.getElementById('player2');
-      
-      if (player2NameEl) {
-        if (players['1']) {
-          player2NameEl.textContent = players['1'] === userUid ? 'Você' : 'Jogador 2';
-          player2Item?.classList.remove('waiting');
-        } else {
-          player2NameEl.textContent = 'Aguardando jogador...';
-          player2Item?.classList.add('waiting');
-        }
-      }
-      if (player2StatusEl && players['1']) {
-        const status = playerStatuses['1'] || 'aguardando';
-        player2StatusEl.textContent = status === 'ready' ? 'Pronto' : 'Escolhendo número';
-        player2Item?.classList.toggle('ready', status === 'ready');
-      }
-      if (player2NumberEl && players['1']) {
-        player2NumberEl.textContent = playerNumbers['1'] ? 'Número definido' : 'Aguardando número';
+      const selfReady = statuses[myIndex] === 'ready';
+      const oppReady = statuses[oppIndex] === 'ready';
+
+      const selfLi = document.getElementById('status-self').parentElement;
+      const oppLi = document.getElementById('status-opp').parentElement;
+      selfLi.dataset.ready = String(selfReady);
+      oppLi.dataset.ready = String(oppReady);
+      document.getElementById('status-self').textContent = selfReady ? 'pronto' : 'escolhendo';
+      document.getElementById('status-opp').textContent = players[oppIndex]
+        ? (oppReady ? 'pronto' : 'escolhendo')
+        : 'aguardando entrada';
+
+      if (roomData.status === 'playing' && !redirected) {
+        redirected = true;
+        window.location.href = 'game.html';
       }
     });
 
-    // Evento do botão confirmar
-    document.getElementById('confirmBtn').addEventListener('click', async () => {
-      if (!validateNumber()) {
-        document.getElementById('errorMessage').textContent = 'Por favor, insira um número válido de 4 dígitos';
-        return;
-      }
-
-      const number = numberInputs.map(input => input.value).join('');
-      
+    document.getElementById('leaveBtn').addEventListener('click', async () => {
+      const ok = window.confirm('Sair desta sala? Se você for o criador, a sala será encerrada.');
+      if (!ok) return;
       try {
-        document.getElementById('confirmBtn').disabled = true;
-        await setPlayerNumber(currentRoom, number);
-        numberInputs.forEach(input => input.disabled = true);
-        document.getElementById('generateBtn').disabled = true;
-        document.getElementById('errorMessage').textContent = '';
-      } catch (error) {
-        console.error('Erro ao definir número:', error);
-        document.getElementById('errorMessage').textContent = error.message;
-        document.getElementById('confirmBtn').disabled = false;
-      }
-    });
-
-    // Cancelar sala
-    document.getElementById('cancelBtn').addEventListener('click', async () => {
-      try {
-        await deleteRoom(currentRoom);
+        if (presenceDispose) await presenceDispose();
+        const isCreator = (await fetchRoom())?.creator === userUid;
+        if (isCreator) await deleteRoom(currentRoom);
+      } finally {
         localStorage.removeItem('currentRoom');
         window.location.href = 'lobby.html';
-      } catch (error) {
-        console.error('Erro ao cancelar sala:', error);
-        alert('Erro ao cancelar sala. Tente novamente.');
       }
     });
 
-    // Limpar observador quando a página for fechada
-    window.addEventListener('beforeunload', () => {
-      unsubscribe();
-    });
+    async function fetchRoom() {
+      const { ref, get } = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js');
+      const snap = await get(ref(database, `rooms/${currentRoom}`));
+      return snap.val();
+    }
   </script>
-
-  <div class="container">
-    <h1>Jogo dos 4 Dígitos</h1>
-
-    <div class="waiting-container">
-      <div id="redirectingMessage" style="display: none; background-color: #10B981; color: white; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
-        Ambos jogadores prontos! Redirecionando para o jogo...
-      </div>
-      
-      <div class="room-info">
-        <div class="room-name" id="roomName"></div>
-        <div class="room-creator">Criado por: <span id="creatorName"></span></div>
-      </div>
-
-      <div class="number-input-container">
-        <h3>Escolha seu número de 4 dígitos</h3>
-        <div class="number-input" id="numberInputContainer"></div>
-        <div class="number-actions">
-          <button class="btn-generate" id="generateBtn">Gerar Número</button>
-          <button class="btn-confirm" id="confirmBtn">Confirmar</button>
-        </div>
-        <div class="error-message" id="errorMessage"></div>
-      </div>
-
-      <div class="player-list">
-        <div class="player-item" id="player1">
-          <div class="player-info">
-            <span class="player-name" id="player1Name">Jogador 1</span>
-            <div class="player-status">
-              <span class="status-icon"></span>
-              <span id="player1Status">Aguardando</span>
-            </div>
-            <div class="player-number-status" id="player1Number">Aguardando número</div>
-          </div>
-        </div>
-        <div class="player-item" id="player2">
-          <div class="player-info">
-            <span class="player-name" id="player2Name">Jogador 2</span>
-            <div class="player-status">
-              <span class="status-icon"></span>
-              <span id="player2Status">Aguardando</span>
-            </div>
-            <div class="player-number-status" id="player2Number">Aguardando número</div>
-          </div>
-        </div>
-      </div>
-
-      <button class="cancel-btn" id="cancelBtn">Cancelar Sala</button>
-    </div>
-  </div>
 </body>
-</html> 
+</html>

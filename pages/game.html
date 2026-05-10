@@ -2,1271 +2,187 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#3B82F6">
-  <meta name="description" content="Jogo dos 4 Dígitos - Partida">
-  <!-- Meta tags para prevenir cache -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0E0E">
+  <meta name="description" content="Jogo dos 4 Dígitos — partida em andamento.">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
-  <meta http-equiv="Expires" content="0">
   <link rel="manifest" href="../manifest.json">
   <link rel="apple-touch-icon" href="../icons/icon-192x192.png">
-  <title>Jogo dos 4 Dígitos - Partida</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../style.css">
-  <style>
-    /* Reset de estilos */
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* Estilos base */
-    .container {
-      width: 100%;
-      padding: 0;
-      margin: 0;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    @media (min-width: 768px) {
-      .container {
-        max-width: 800px;
-        margin: 0 auto;
-      }
-    }
-
-    h1 {
-      font-size: 1.5rem;
-      text-align: center;
-      margin-bottom: 1rem;
-    }
-
-    /* Layout dos jogadores */
-    .game-status-cards {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      margin: 1rem;
-      padding: 1rem;
-      background: var(--card-background);
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-    }
-
-    @media (min-width: 768px) {
-      .game-status-cards {
-        flex-direction: row;
-      }
-    }
-
-    .status-card {
-      flex: 1;
-      text-align: center;
-      padding: 1.25rem;
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      border: 1px solid var(--border-color);
-    }
-
-    .status-card h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.75rem;
-      color: var(--text-primary);
-      font-weight: 500;
-    }
-
-    .status-value {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--primary-color);
-      margin-bottom: 0.5rem;
-    }
-
-    .status-detail {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .player-card {
-      flex: 1;
-      text-align: center;
-      padding: 1rem;
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      border: 1px solid var(--border-color);
-    }
-
-    .player-card.active {
-      border-color: var(--primary-color);
-      box-shadow: var(--glow);
-    }
-
-    .player-name {
-      font-weight: 500;
-      margin-bottom: 0.5rem;
-      font-size: 1.1rem;
-    }
-
-    .player-status {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-    }
-
-    .status-ready {
-      color: #22C55E;
-    }
-
-    .status-waiting {
-      color: var(--primary-color);
-    }
-    
-    /* Seção de último palpite */
-    .last-guess-section {
-      margin: 1rem;
-      padding: 1rem;
-      background: var(--card-background);
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-    }
-
-    .last-guess-tabs {
-      display: flex;
-      margin-bottom: 1rem;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .last-guess-tab {
-      flex: 1;
-      padding: 0.75rem;
-      text-align: center;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: all 0.3s ease;
-      font-weight: 500;
-    }
-
-    .last-guess-tab.active {
-      color: var(--primary-color);
-      border-bottom: 2px solid var(--primary-color);
-    }
-
-    .last-guess-content {
-      display: none;
-      text-align: center;
-    }
-
-    .last-guess-content.active {
-      display: block;
-    }
-
-    .last-guess-content h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.5rem;
-      color: var(--text-primary);
-    }
-
-    .last-guess-display {
-      font-size: 1.2rem;
-      font-weight: 600;
-      padding: 0.75rem;
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      margin-top: 0.5rem;
-    }
-
-    .last-guess-result {
-      font-size: 1rem;
-      color: var(--text-muted);
-      margin-top: 0.25rem;
-    }
-
-    .game-over .opponent-number {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: var(--primary-color);
-      margin-top: 0.5rem;
-    }
-    
-    /* Container do jogo */
-    .game-container {
-      margin: 1rem;
-      background: var(--card-background);
-      border-radius: var(--border-radius);
-      padding: 1rem;
-      box-shadow: var(--shadow);
-      flex: 1;
-    }
-    
-    /* Display do número */
-    .my-number-display {
-      font-size: 1.1rem;
-      padding: 0.75rem;
-      margin-bottom: 1rem;
-      background-color: var(--input-background);
-      border-radius: var(--border-radius);
-      text-align: center;
-      font-weight: 600;
-    }
-    
-    /* Formulário de palpite */
-    .guessInputs {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
-    }
-    
-    @media (min-width: 768px) {
-    .guessInputs {
-        flex-direction: row;
-      }
-    }
-
-    .guessInputs input {
-      flex: 1;
-      font-size: 1.1rem;
-      text-align: center;
-    }
-
-    .guessInputs button {
-      width: 100%;
-      padding: 0.75rem;
-    }
-
-    @media (min-width: 768px) {
-      .guessInputs button {
-        width: auto;
-      }
-    }
-    
-    /* Histórico de palpites */
-    .game-history {
-      margin: 1rem 0;
-    }
-
-    .history-tabs {
-      display: flex;
-      margin-bottom: 1rem;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .history-tab {
-      flex: 1;
-      padding: 0.75rem;
-      text-align: center;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: all 0.3s ease;
-      font-weight: 500;
-    }
-
-    .history-tab.active {
-      color: var(--primary-color);
-      border-bottom: 2px solid var(--primary-color);
-    }
-
-    .history-section {
-      width: 100%;
-      display: none;
-    }
-
-    .history-section.active {
-      display: block;
-    }
-
-    .history-section h3 {
-      font-size: 1.1rem;
-      margin-bottom: 0.75rem;
-      color: var(--text-primary);
-    }
-    
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 1rem;
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      overflow: hidden;
-    }
-    
-    th, td {
-      padding: 0.75rem;
-      text-align: center;
-      border-bottom: 1px solid var(--border-color);
-    }
-    
-    th {
-      background: var(--card-background);
-      font-weight: 500;
-      color: var(--text-primary);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tbody tr:hover {
-      background: var(--card-background);
-    }
-
-    /* Indicador de turno */
-    .turn-indicator {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      padding: 1rem;
-      margin: 0;
-      text-align: center;
-      font-weight: 600;
-      font-size: 1.1rem;
-      background: var(--card-background);
-      box-shadow: var(--shadow);
-      border-radius: 0;
-      transition: all 0.3s ease;
-      width: 100%;
-      box-sizing: border-box;
-    }
-
-    .my-turn {
-      background-color: #10B981;
-      color: white;
-    }
-    
-    .opponent-turn {
-      background-color: #F59E0B;
-      color: white;
-    }
-    
-    .game-over {
-      background-color: #6B7280;
-      color: white;
-    }
-    
-    /* Botões de ação */
-    .game-actions {
-      margin-top: 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    @media (min-width: 768px) {
-      .game-actions {
-        flex-direction: row;
-      }
-    }
-
-    .game-actions button {
-      width: 100%;
-      padding: 0.75rem;
-    }
-
-    @media (min-width: 768px) {
-      .game-actions button {
-        width: auto;
-        flex: 1;
-      }
-    }
-    
-    /* Seção do administrador */
-    .admin-section {
-      margin-top: 1rem;
-      padding: 1rem;
-      background: var(--card-background);
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-    }
-
-    .admin-info {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-      margin-top: 0.5rem;
-    }
-
-    @media (min-width: 768px) {
-      .admin-info {
-        flex-direction: row;
-      }
-    }
-
-    .candidates-info, .suggested-numbers {
-      flex: 1;
-      padding: 0.75rem;
-      background: var(--input-background);
-      border-radius: var(--border-radius);
-      border: 1px solid var(--border-color);
-    }
-
-    .candidates-info h4, .suggested-numbers h4 {
-      margin-bottom: 0.5rem;
-      color: var(--primary-color);
-      font-size: 0.9rem;
-    }
-    
-    /* Modal */
-    .modal {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background-color: rgba(0, 0, 0, 0.5);
-      z-index: 1000;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .modal-content {
-      background: var(--card-background);
-      padding: 1.5rem;
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-      max-width: 90%;
-      width: 400px;
-      text-align: center;
-    }
-
-    .modal-content h2 {
-      margin-bottom: 1rem;
-      color: var(--text-primary);
-    }
-
-    .modal-content p {
-      margin-bottom: 0.5rem;
-      color: var(--text-primary);
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin-top: 1rem;
-    }
-
-    @media (min-width: 768px) {
-      .modal-actions {
-        flex-direction: row;
-      }
-    }
-
-    .modal-actions button {
-      width: 100%;
-      padding: 0.75rem;
-    }
-
-    @media (min-width: 768px) {
-      .modal-actions button {
-        width: auto;
-        flex: 1;
-      }
-    }
-
-    /* Estilos para cores dos acertos */
-    .hits-cell {
-      font-weight: 600;
-      transition: color 0.3s ease;
-    }
-
-    .hits-cell.my-hits {
-      color: var(--primary-color);
-    }
-
-    .hits-cell.opponent-hits {
-      color: var(--primary-color);
-    }
-
-    /* Cores para acertos do jogador (verde) */
-    .hits-cell.my-hits[data-hits="0"] { color: #3B82F6; } /* Azul */
-    .hits-cell.my-hits[data-hits="1"] { color: #10B981; } /* Verde claro */
-    .hits-cell.my-hits[data-hits="2"] { color: #059669; } /* Verde médio */
-    .hits-cell.my-hits[data-hits="3"] { color: #047857; } /* Verde escuro */
-    .hits-cell.my-hits[data-hits="4"] { color: #065F46; } /* Verde mais escuro */
-
-    /* Cores para acertos do oponente (vermelho) */
-    .hits-cell.opponent-hits[data-hits="0"] { color: #3B82F6; } /* Azul */
-    .hits-cell.opponent-hits[data-hits="1"] { color: #F59E0B; } /* Amarelo */
-    .hits-cell.opponent-hits[data-hits="2"] { color: #D97706; } /* Laranja */
-    .hits-cell.opponent-hits[data-hits="3"] { color: #B45309; } /* Laranja escuro */
-    .hits-cell.opponent-hits[data-hits="4"] { color: #92400E; } /* Vermelho */
-
-    /* Cores para resultados dos últimos palpites */
-    .last-guess-result.my-hits {
-      color: var(--primary-color);
-    }
-
-    .last-guess-result.opponent-hits {
-      color: var(--primary-color);
-    }
-
-    /* Cores para resultados do jogador */
-    .last-guess-result.my-hits[data-hits="0"] { color: #3B82F6; }
-    .last-guess-result.my-hits[data-hits="1"] { color: #10B981; }
-    .last-guess-result.my-hits[data-hits="2"] { color: #059669; }
-    .last-guess-result.my-hits[data-hits="3"] { color: #047857; }
-    .last-guess-result.my-hits[data-hits="4"] { color: #065F46; }
-
-    /* Cores para resultados do oponente */
-    .last-guess-result.opponent-hits[data-hits="0"] { color: #3B82F6; }
-    .last-guess-result.opponent-hits[data-hits="1"] { color: #F59E0B; }
-    .last-guess-result.opponent-hits[data-hits="2"] { color: #D97706; }
-    .last-guess-result.opponent-hits[data-hits="3"] { color: #B45309; }
-    .last-guess-result.opponent-hits[data-hits="4"] { color: #92400E; }
-
-    /* Estilos para o tooltip de notificação */
-    .notification-tooltip {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--card-background);
-      padding: 1rem;
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-      z-index: 1000;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      text-align: center;
-      min-width: 200px;
-      max-width: 90%;
-    }
-
-    .notification-tooltip.show {
-      opacity: 1;
-    }
-
-    .notification-tooltip.success {
-      border-left: 4px solid #10B981;
-    }
-
-    .notification-tooltip.warning {
-      border-left: 4px solid #F59E0B;
-    }
-
-    .notification-tooltip.error {
-      border-left: 4px solid #EF4444;
-    }
-  </style>
+  <link rel="icon" type="image/png" href="../icons/icon-192x192.png">
+  <title>4 Dígitos · Partida</title>
+  <link rel="stylesheet" href="../styles/tokens.css">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/components.css">
+  <link rel="stylesheet" href="../styles/effects.css">
 </head>
-<body>
-  <div class="container">
-    <div class="turn-indicator" id="turnIndicator">Aguardando...</div>
+<body class="crt">
+  <main class="container" aria-labelledby="turnIndicator">
+    <header class="game-header" style="display:flex; align-items:center; justify-content:space-between; margin-bottom: var(--space-4);">
+      <h1 style="margin:0; font-size: var(--fs-xl);">4 Dígitos</h1>
+      <button class="btn btn--ghost" id="sfxToggle" type="button" aria-pressed="false" aria-label="Alternar sons 8-bit">
+        <span aria-hidden="true">♪</span>
+      </button>
+    </header>
 
-    <div class="game-status-cards">
-      <div class="status-card" id="myNumberCard">
-        <h3>Seu Número</h3>
-        <div class="status-value" id="myNumberDisplay">????</div>
-      </div>
-      <div class="last-guess-section">
-        <div class="last-guess-tabs">
-          <div class="last-guess-tab active" data-tab="my">Meu Último Palpite</div>
-          <div class="last-guess-tab" data-tab="opponent">Último Palpite do Oponente</div>
-        </div>
-
-        <div class="last-guess-content active" id="myLastGuessContent">
-          <h3>Meu Último Palpite</h3>
-          <div class="last-guess-display" id="myLastGuessDisplay">-</div>
-          <div class="last-guess-result" id="myLastGuessResult">-</div>
-        </div>
-
-        <div class="last-guess-content" id="opponentLastGuessContent">
-          <h3>Último Palpite do Oponente</h3>
-          <div class="last-guess-display" id="opponentLastGuessDisplay">-</div>
-          <div class="last-guess-result" id="opponentLastGuessResult">-</div>
-        </div>
-      </div>
+    <div id="turnIndicator" class="status-banner status-banner--opponent" role="status" aria-live="polite">
+      Aguardando…
     </div>
 
-    <div class="game-container">
-      <!-- Seção de números sugeridos e candidatos (apenas para administradores) -->
-      <div id="adminSection" class="admin-section" style="display: none;">
-        <h3>Informações do Administrador</h3>
-        <div class="admin-info">
-          <div class="candidates-info">
-            <h4>Candidatos Restantes</h4>
-            <p id="remainingCandidates">Carregando...</p>
-          </div>
-          <div class="suggested-numbers">
-            <h4>Números Sugeridos</h4>
-            <p id="suggestedNumbers">Carregando...</p>
-          </div>
+    <section class="card" style="margin-top: var(--space-4);" aria-labelledby="myNumberLabel">
+      <h2 id="myNumberLabel" class="card__title" style="font-size: var(--fs-md);">Seu número</h2>
+      <div id="myNumberDisplay" class="input--digit-display" style="background: var(--bg-input); border:1px solid var(--border-crt-strong); border-radius: var(--radius-md); padding: var(--space-3);">????</div>
+    </section>
+
+    <section class="card" style="margin-top: var(--space-4);" aria-label="Últimos palpites">
+      <div class="tab-region" data-group="last-guess">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="my" id="tab-last-my">Meu último</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="opponent" id="tab-last-opponent">Último do oponente</button>
+        </div>
+        <div class="tabpanel" data-tab="my" data-active="true" role="tabpanel" aria-labelledby="tab-last-my">
+          <div id="myLastGuessDisplay" class="input--digit-display" style="background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-3);">----</div>
+          <p class="card__meta" id="myLastGuessResult" style="margin-top: var(--space-2);">—</p>
+        </div>
+        <div class="tabpanel" data-tab="opponent" data-active="false" role="tabpanel" aria-labelledby="tab-last-opponent">
+          <div id="opponentLastGuessDisplay" class="input--digit-display" style="background: var(--bg-input); border-radius: var(--radius-md); padding: var(--space-3);">----</div>
+          <p class="card__meta" id="opponentLastGuessResult" style="margin-top: var(--space-2);">—</p>
         </div>
       </div>
+    </section>
 
-      <form id="guessForm">
-        <div class="guessInputs">
-          <input type="text" id="guessInput" placeholder="Digite seu palpite (4 dígitos)" maxlength="4" required pattern="\d{4}">
-          <button type="submit">Enviar Palpite</button>
+    <section class="card" style="margin-top: var(--space-4);" aria-labelledby="guessFormTitle">
+      <h2 id="guessFormTitle" class="sr-only">Enviar palpite</h2>
+      <form id="guessForm" novalidate>
+        <div class="field">
+          <label class="field__label" for="guessInput">Palpite</label>
+          <input
+            id="guessInput"
+            type="text"
+            inputmode="numeric"
+            pattern="\d{4}"
+            maxlength="4"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            class="input--digit-display"
+            placeholder="0000"
+            required>
+          <span class="field__hint">4 dígitos. Acertos contam apenas posição exata.</span>
         </div>
+        <button id="guessSubmit" type="submit" class="btn btn--primary btn--block">Enviar palpite</button>
       </form>
+    </section>
 
-      <div class="game-history">
-        <div class="history-tabs">
-          <div class="history-tab active" data-tab="my">Meus Palpites</div>
-          <div class="history-tab" data-tab="opponent">Palpites do Oponente</div>
+    <section class="card" id="adminSection" hidden style="margin-top: var(--space-4);" aria-label="Painel do desenvolvedor">
+      <h2 class="card__title" style="font-size: var(--fs-md); color: var(--fg-amber);">Modo desenvolvedor</h2>
+      <p class="card__meta">Candidatos restantes: <strong id="adminCandidates">—</strong></p>
+      <p class="card__meta">Sugestão minimax: <strong id="adminSuggestion">—</strong></p>
+    </section>
+
+    <section class="card" style="margin-top: var(--space-4);" aria-label="Histórico de palpites">
+      <div class="tab-region" data-group="history">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="my" id="tab-hist-my">Meus palpites</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="opponent" id="tab-hist-opponent">Palpites do oponente</button>
         </div>
-
-        <div class="history-section active" id="myHistorySection">
-          <h3>Meus Palpites</h3>
-          <table id="myHistoryTable">
-            <thead>
-              <tr>
-                <th>Palpite</th>
-                <th>Acertos</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
+        <div class="tabpanel" data-tab="my" data-active="true" role="tabpanel" aria-labelledby="tab-hist-my">
+          <table class="guess-table">
+            <thead><tr><th>Palpite</th><th>Acertos</th></tr></thead>
+            <tbody id="myHistoryBody"></tbody>
           </table>
         </div>
-
-        <div class="history-section" id="opponentHistorySection">
-          <h3>Palpites do Oponente</h3>
-          <table id="opponentHistoryTable">
-            <thead>
-              <tr>
-                <th>Palpite</th>
-                <th>Acertos</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
+        <div class="tabpanel" data-tab="opponent" data-active="false" role="tabpanel" aria-labelledby="tab-hist-opponent">
+          <table class="guess-table">
+            <thead><tr><th>Palpite</th><th>Acertos</th></tr></thead>
+            <tbody id="opponentHistoryBody"></tbody>
           </table>
         </div>
       </div>
+    </section>
 
-      <div class="game-actions">
-        <button type="button" id="newGameBtn">Nova Partida</button>
-        <button type="button" id="endSessionBtn">Encerrar Sessão</button>
-        <button type="button" id="lobbyBtn">Voltar ao Lobby</button>
-      </div>
-    </div>
-    
-    <!-- Modal de fim de jogo -->
-    <div id="gameEndModal" class="modal" style="display: none;">
-      <div class="modal-content">
-        <h2>Fim de Jogo!</h2>
-        <p>Vencedor: <span id="winnerName">-</span></p>
-        <p>Duração da partida: <span id="gameDuration">-</span></p>
-        <div class="modal-actions">
-          <button id="modalNewGameBtn">Nova Partida</button>
-          <button id="modalEndSessionBtn">Encerrar Sessão</button>
-        </div>
+    <nav class="card" style="margin-top: var(--space-4); display: grid; gap: var(--space-2);" aria-label="Ações da partida">
+      <button type="button" class="btn" id="newGameBtn">Nova partida</button>
+      <button type="button" class="btn btn--ghost" id="endSessionBtn">Encerrar sessão</button>
+      <button type="button" class="btn btn--danger" id="lobbyBtn">Voltar ao lobby</button>
+    </nav>
+  </main>
+
+  <div class="modal" id="gameEndModal" role="dialog" aria-modal="true" aria-labelledby="gameEndTitle" data-open="false">
+    <div class="modal__panel">
+      <h2 id="gameEndTitle" class="modal__title">Fim de jogo</h2>
+      <p>Vencedor: <strong id="winnerName">—</strong></p>
+      <p>Duração: <strong id="gameDuration">—</strong></p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--primary" id="modalNewGameBtn">Nova partida</button>
+        <button type="button" class="btn btn--ghost" id="modalEndSessionBtn">Voltar ao lobby</button>
       </div>
     </div>
   </div>
-  
-  <div class="notification-tooltip" id="notificationTooltip"></div>
-  
+
   <script type="module">
-    // Importar configuração do Firebase
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+    import { getDatabase, ref, get } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
     import { firebaseConfig } from '../js/config.js';
+    import { startGame } from '../js/game-engine.js';
+    import { registerKonami } from '../js/easter-eggs.js';
+    import { toast } from '../js/toast.js';
+    import { attachPresence } from '../js/presence.js';
 
-    // Importar e inicializar o Firebase
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-    import { 
-      getDatabase, 
-      ref, 
-      get, 
-      set, 
-      update, 
-      onValue 
-    } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
-
-    // Inicializar o Firebase
     const app = initializeApp(firebaseConfig);
     const database = getDatabase(app);
 
-    // Variáveis globais do jogo
-    let currentPlayerTurn = null;
-    let myNumber = null;
-    let opponentNumber = null;
-    let myPlayerIndex = null;
-    let opponentPlayerIndex = null;
-    let isMyTurn = false;
-    let gameStartTime = null;
-    let userType = null;
-    let gameFinished = false;
-    let currentRoom = null;
-
-    // Funções do jogo
-    function gerarCandidatos() {
-      const candidatos = [];
-      for (let i = 0; i < 10000; i++) {
-        let numStr = i.toString().padStart(4, '0');
-        candidatos.push(numStr);
-      }
-      return candidatos;
-    }
-
-    function contarAcertos(num1, num2) {
-      let acertos = 0;
-      for (let i = 0; i < 4; i++) {
-        if (num1[i] === num2[i]) acertos++;
-      }
-      return acertos;
-    }
-
-    function validarPalpite(palpite) {
-      return /^\d{4}$/.test(palpite);
-    }
-
-    function atualizarHistorico(historico, tabela, isOpponent = false) {
-      if (!tabela) return;
-      
-      tabela.innerHTML = '';
-      historico.forEach(item => {
-        const row = document.createElement('tr');
-        const palpiteCell = document.createElement('td');
-        const acertosCell = document.createElement('td');
-        
-        palpiteCell.textContent = item.number;
-        acertosCell.textContent = item.hits;
-        acertosCell.classList.add('hits-cell');
-        acertosCell.classList.add(isOpponent ? 'opponent-hits' : 'my-hits');
-        acertosCell.setAttribute('data-hits', item.hits);
-        
-        row.appendChild(palpiteCell);
-        row.appendChild(acertosCell);
-        tabela.appendChild(row);
-      });
-    }
-
-    function updateTurnStatus(isMyTurn, gameFinished) {
-      const turnIndicator = document.getElementById('turnIndicator');
-      const guessForm = document.getElementById('guessForm');
-      const guessInput = document.getElementById('guessInput');
-      const submitBtn = document.querySelector('#guessForm button[type="submit"]');
-      
-      if (gameFinished) {
-        turnIndicator.textContent = 'Jogo finalizado';
-        turnIndicator.className = 'turn-indicator game-over';
-        guessInput.disabled = true;
-        submitBtn.disabled = true;
-        return;
-      }
-      
-      if (isMyTurn) {
-        turnIndicator.textContent = 'Sua vez! Faça um palpite.';
-        turnIndicator.className = 'turn-indicator my-turn';
-        guessInput.disabled = false;
-        submitBtn.disabled = false;
-      } else {
-        turnIndicator.textContent = 'Aguardando o palpite do oponente...';
-        turnIndicator.className = 'turn-indicator opponent-turn';
-        guessInput.disabled = true;
-        submitBtn.disabled = true;
-      }
-    }
-    
-    function updateGuessHistory(guesses, myPlayerIndex, opponentPlayerIndex) {
-      const myHistoryBody = document.querySelector('#myHistoryTable tbody');
-      const opponentHistoryBody = document.querySelector('#opponentHistoryTable tbody');
-      const myLastGuessDisplay = document.getElementById('myLastGuessDisplay');
-      const myLastGuessResult = document.getElementById('myLastGuessResult');
-      const opponentLastGuessDisplay = document.getElementById('opponentLastGuessDisplay');
-      const opponentLastGuessResult = document.getElementById('opponentLastGuessResult');
-      
-      if (!myHistoryBody || !opponentHistoryBody) return;
-      
-      // Limpar tabelas
-      myHistoryBody.innerHTML = '';
-      opponentHistoryBody.innerHTML = '';
-      
-      const myGuesses = guesses[myPlayerIndex] || [];
-      const opponentGuesses = guesses[opponentPlayerIndex] || [];
-      
-      // Atualizar tabela de meus palpites
-      atualizarHistorico(myGuesses, myHistoryBody, false);
-
-      // Atualizar tabela de palpites do oponente
-      atualizarHistorico(opponentGuesses, opponentHistoryBody, true);
-
-      // Atualizar último palpite do jogador
-      if (myGuesses.length > 0) {
-        const lastGuess = myGuesses[myGuesses.length - 1];
-        myLastGuessDisplay.textContent = lastGuess.number;
-        myLastGuessResult.textContent = `${lastGuess.hits} dígitos corretos`;
-        myLastGuessResult.classList.add('my-hits');
-        myLastGuessResult.setAttribute('data-hits', lastGuess.hits);
-      } else {
-        myLastGuessDisplay.textContent = '-';
-        myLastGuessResult.textContent = '-';
-        myLastGuessResult.removeAttribute('data-hits');
-      }
-
-      // Atualizar último palpite do oponente
-      if (opponentGuesses.length > 0) {
-        const lastGuess = opponentGuesses[opponentGuesses.length - 1];
-        opponentLastGuessDisplay.textContent = lastGuess.number;
-        opponentLastGuessResult.textContent = `${lastGuess.hits} dígitos corretos`;
-        opponentLastGuessResult.classList.add('opponent-hits');
-        opponentLastGuessResult.setAttribute('data-hits', lastGuess.hits);
-      } else {
-        opponentLastGuessDisplay.textContent = '-';
-        opponentLastGuessResult.textContent = '-';
-        opponentLastGuessResult.removeAttribute('data-hits');
-      }
-    }
-
-    function handleGameEnd(gameState, gameStartTime, myPlayerIndex) {
-      const gameEndModal = document.getElementById('gameEndModal');
-      const winnerNameEl = document.getElementById('winnerName');
-      const gameDurationEl = document.getElementById('gameDuration');
-      const modalNewGameBtn = document.getElementById('modalNewGameBtn');
-      const modalEndSessionBtn = document.getElementById('modalEndSessionBtn');
-      
-      const startTime = new Date(gameStartTime);
-      const endTime = new Date(gameState.endTime || new Date());
-      const duration = Math.floor((endTime - startTime) / 1000);
-      
-      const minutes = Math.floor(duration / 60);
-      const seconds = duration % 60;
-      
-      const winnerIsMe = gameState.winner === myPlayerIndex;
-      const winnerName = winnerIsMe ? 'Você' : 'Oponente';
-      
-      winnerNameEl.textContent = winnerName;
-      gameDurationEl.textContent = `${minutes}m ${seconds}s`;
-      gameEndModal.style.display = 'flex';
-      
-      // Configurar botões do modal
-      modalNewGameBtn.addEventListener('click', async () => {
-        try {
-          await update(roomRef, {
-            status: 'waiting',
-            gameState: null,
-            currentTurn: null,
-            playerNumbers: null,
-            playerStatus: null
-          });
-          window.location.href = 'waiting.html';
-        } catch (error) {
-          console.error('Erro ao iniciar nova partida:', error);
-          alert('Ocorreu um erro ao iniciar nova partida: ' + error.message);
-        }
-      });
-      
-      modalEndSessionBtn.addEventListener('click', () => {
-        localStorage.removeItem('currentRoom');
-        localStorage.removeItem('gameData');
-        window.location.href = 'lobby.html';
-      });
-      
-      updateTurnStatus(false, true);
-    }
-    
-    function updatePlayersInfo(roomData, currentUserUid) {
-      const player1Name = document.getElementById('player1Name');
-      const player2Name = document.getElementById('player2Name');
-      const player1Status = document.getElementById('player1Status');
-      const player2Status = document.getElementById('player2Status');
-      const player1Card = document.getElementById('player1Card');
-      const player2Card = document.getElementById('player2Card');
-      
-      if (!player1Name || !player2Name) return;
-      
-      if (roomData.players['0'] === currentUserUid) {
-        player1Name.textContent = 'Você';
-        player2Name.textContent = 'Oponente';
-        player1Card.classList.add('active');
-      } else {
-        player1Name.textContent = 'Oponente';
-        player2Name.textContent = 'Você';
-        player2Card.classList.add('active');
-      }
-      
-      if (roomData.playerNumbers && roomData.playerNumbers['0']) {
-        player1Status.textContent = 'Número: ' + (roomData.players['0'] === currentUserUid ? roomData.playerNumbers['0'] : 'Oculto');
-        player1Status.classList.add('status-ready');
-      }
-      
-      if (roomData.playerNumbers && roomData.playerNumbers['1']) {
-        player2Status.textContent = 'Número: ' + (roomData.players['1'] === currentUserUid ? roomData.playerNumbers['1'] : 'Oculto');
-        player2Status.classList.add('status-ready');
-      }
-    }
-    
-    // Funções para administradores
-    function filtrarCandidatos(candidatos, palpites, numeroAlvo) {
-      return candidatos.filter(candidato => {
-        return palpites.every(palpite => {
-          const acertosCandidato = contarAcertos(palpite.number, candidato);
-          return acertosCandidato === palpite.hits;
-        });
-      });
-    }
-
-    function calcularSugestao(candidatos, palpites) {
-      if (candidatos.length === 0) return null;
-      
-      let melhorSugestao = null;
-      let menorMaxAcertos = Infinity;
-      
-      candidatos.forEach(candidato => {
-        let maxAcertos = 0;
-        let minAcertos = 4;
-        
-        palpites.forEach(palpite => {
-          const acertos = contarAcertos(palpite.number, candidato);
-          maxAcertos = Math.max(maxAcertos, acertos);
-          minAcertos = Math.min(minAcertos, acertos);
-        });
-        
-        if (maxAcertos < menorMaxAcertos) {
-          menorMaxAcertos = maxAcertos;
-          melhorSugestao = candidato;
-        }
-      });
-      
-      return melhorSugestao;
-    }
-
-    function atualizarInformacoesAdmin(roomData, myPlayerIndex) {
-      const adminSection = document.getElementById('adminSection');
-      const remainingCandidatesEl = document.getElementById('remainingCandidates');
-      const suggestedNumbersEl = document.getElementById('suggestedNumbers');
-      
-      if (!adminSection || !remainingCandidatesEl || !suggestedNumbersEl) return;
-      
-      // Verificar se o usuário é desenvolvedor (admin)
-      if (userType !== 'developer') {
-        adminSection.style.display = 'none';
-        return;
-      }
-      
-      adminSection.style.display = 'block';
-      
-      const gameState = roomData.gameState || {};
-      const guesses = gameState.guesses || {};
-      const myGuesses = guesses[myPlayerIndex] || [];
-      
-      const candidatos = gerarCandidatos();
-      const candidatosFiltrados = filtrarCandidatos(candidatos, myGuesses, opponentNumber);
-      
-      remainingCandidatesEl.textContent = candidatosFiltrados.length;
-      
-      const sugestao = calcularSugestao(candidatosFiltrados, myGuesses);
-      if (sugestao) {
-        suggestedNumbersEl.textContent = sugestao;
-      } else {
-        suggestedNumbersEl.textContent = 'Nenhuma sugestão disponível';
-      }
-    }
-
-    function showNotification(message, type = 'success') {
-      const tooltip = document.getElementById('notificationTooltip');
-      tooltip.className = `notification-tooltip ${type}`;
-      tooltip.textContent = message;
-      tooltip.classList.add('show');
-      
-      // Remove o tooltip após 3 segundos
-      setTimeout(() => {
-        tooltip.classList.remove('show');
-        setTimeout(() => {
-          tooltip.textContent = '';
-        }, 300);
-      }, 3000);
-    }
-
-    // Inicializar o jogo quando o DOM estiver carregado
-    document.addEventListener('DOMContentLoaded', async () => {
-      try {
-        const username = localStorage.getItem('username');
-        currentRoom = localStorage.getItem('currentRoom');
-        const userUid = localStorage.getItem('userUid');
-        userType = localStorage.getItem('userType');
-        
-        if (!username || !currentRoom || !userUid) {
-          throw new Error('Dados de usuário ou sala não encontrados');
-        }
-        
-        const roomRef = ref(database, `rooms/${currentRoom}`);
-        const snapshot = await get(roomRef);
-        const roomData = snapshot.val();
-        
-        if (!roomData || roomData.status !== 'playing') {
-          throw new Error('Sala não encontrada ou não está em modo de jogo');
-        }
-        
-        const players = roomData.players || {};
-        if (!Object.values(players).includes(userUid)) {
-          throw new Error('Usuário não pertence a esta sala');
-        }
-        
-        for (const [index, id] of Object.entries(players)) {
-          if (id === userUid) {
-            myPlayerIndex = index;
-          } else {
-            opponentPlayerIndex = index;
-          }
-        }
-        
-        const playerNumbers = roomData.playerNumbers || {};
-        myNumber = playerNumbers[myPlayerIndex];
-        opponentNumber = playerNumbers[opponentPlayerIndex];
-        
-        const myNumberDisplay = document.getElementById('myNumberDisplay');
-        if (myNumberDisplay) {
-          myNumberDisplay.textContent = myNumber;
-        }
-        
-        const creatorIndex = roomData.creator === players['0'] ? '0' : '1';
-        currentPlayerTurn = roomData.currentTurn || creatorIndex;
-        
-        if (!roomData.gameState) {
-          const gameState = {
-            currentTurn: creatorIndex,
-            startTime: new Date().toISOString(),
-            guesses: {},
-            winner: null
-          };
-          
-          await update(roomRef, { 
-            gameState: gameState,
-            currentTurn: creatorIndex
-          });
-          
-          gameStartTime = gameState.startTime;
-        } else {
-          gameStartTime = roomData.gameState.startTime;
-        }
-        
-        // Configurar o formulário de palpites
-        const guessForm = document.getElementById('guessForm');
-        const guessInput = document.getElementById('guessInput');
-        
-        guessForm.addEventListener('submit', async (event) => {
-          event.preventDefault();
-          
-          if (!isMyTurn || gameFinished) {
-            alert('Não é a sua vez ou o jogo já terminou.');
-            return;
-          }
-          
-          const guess = guessInput.value.trim();
-          if (!validarPalpite(guess)) {
-            alert('Por favor, insira um número válido de 4 dígitos.');
-            return;
-          }
-          
-          const hits = contarAcertos(guess, opponentNumber);
-          
-          try {
-            const snapshot = await get(roomRef);
-            const roomData = snapshot.val();
-            const gameState = roomData.gameState || {};
-            const guesses = gameState.guesses || {};
-            const myGuesses = guesses[myPlayerIndex] || {};
-            
-            const guessIndex = Object.keys(myGuesses).length;
-            const newGuess = {
-              number: guess,
-              hits: hits,
-              timestamp: new Date().toISOString()
-            };
-            
-            const updatedGuesses = {
-              ...guesses,
-              [myPlayerIndex]: {
-                ...myGuesses,
-                [guessIndex]: newGuess
-              }
-            };
-            
-            const updatedGameState = {
-              ...gameState,
-              guesses: updatedGuesses
-            };
-            
-            if (hits === 4) {
-              updatedGameState.winner = myPlayerIndex;
-              updatedGameState.endTime = new Date().toISOString();
-              showNotification('Parabéns! Você venceu o jogo!', 'success');
-            } else {
-              showNotification(`Você acertou ${hits} números!`, 'success');
-            }
-            
-            const nextTurn = myPlayerIndex === '0' ? '1' : '0';
-            
-            await update(roomRef, {
-              gameState: updatedGameState,
-              currentTurn: updatedGameState.winner ? currentPlayerTurn : nextTurn
-            });
-            
-            guessInput.value = '';
-          } catch (error) {
-            console.error('Erro ao enviar palpite:', error);
-            alert('Ocorreu um erro ao enviar seu palpite: ' + error.message);
-          }
-        });
-        
-        // Observar mudanças na sala
-        onValue(roomRef, (snapshot) => {
-          const updatedRoomData = snapshot.val();
-          if (!updatedRoomData) return;
-          
-          if (updatedRoomData.gameState && updatedRoomData.gameState.winner) {
-            gameFinished = true;
-            handleGameEnd(updatedRoomData.gameState, gameStartTime, myPlayerIndex);
-            return;
-          }
-          
-          currentPlayerTurn = updatedRoomData.currentTurn || creatorIndex;
-          isMyTurn = currentPlayerTurn === myPlayerIndex;
-          
-          updateTurnStatus(isMyTurn, gameFinished);
-          
-          if (updatedRoomData.gameState && updatedRoomData.gameState.guesses) {
-            const guesses = updatedRoomData.gameState.guesses;
-            const opponentGuesses = guesses[opponentPlayerIndex] || [];
-            
-            if (opponentGuesses.length > 0) {
-              const lastGuess = opponentGuesses[opponentGuesses.length - 1];
-              if (lastGuess.timestamp && new Date(lastGuess.timestamp) > new Date(Date.now() - 5000)) {
-                showNotification(`Seu oponente acertou ${lastGuess.hits} números!`, 'warning');
-              }
-            }
-            
-            updateGuessHistory(updatedRoomData.gameState.guesses, myPlayerIndex, opponentPlayerIndex);
-          }
-          
-          // Atualizar informações do administrador
-          atualizarInformacoesAdmin(updatedRoomData, myPlayerIndex);
-        });
-        
-        updatePlayersInfo(roomData, userUid);
-        isMyTurn = currentPlayerTurn === myPlayerIndex;
-        updateTurnStatus(isMyTurn, false);
-        
-        // Configurar botões de ação
-        const newGameBtn = document.getElementById('newGameBtn');
-        const endSessionBtn = document.getElementById('endSessionBtn');
-        const lobbyBtn = document.getElementById('lobbyBtn');
-        
-        newGameBtn.addEventListener('click', async () => {
-          try {
-            await update(roomRef, {
-          status: 'waiting',
-          gameState: null,
-          currentTurn: null,
-          playerNumbers: null,
-          playerStatus: null
-            });
-          window.location.href = 'waiting.html';
-          } catch (error) {
-          console.error('Erro ao iniciar nova partida:', error);
-          alert('Ocorreu um erro ao iniciar nova partida: ' + error.message);
-          }
-      });
-      
-        endSessionBtn.addEventListener('click', async () => {
-        if (gameFinished) {
-            // Limpar dados do localStorage antes do redirecionamento
-            localStorage.removeItem('currentRoom');
-            localStorage.removeItem('gameData');
-          window.location.href = 'lobby.html';
-          return;
-        }
-        
-          try {
-            const snapshot = await get(roomRef);
-          const roomData = snapshot.val();
-          const gameState = roomData.gameState || {};
-          gameState.winner = opponentPlayerIndex;
-          gameState.endTime = new Date().toISOString();
-          
-            await update(roomRef, { gameState: gameState });
-            
-            // Limpar dados do localStorage antes do redirecionamento
-            localStorage.removeItem('currentRoom');
-            localStorage.removeItem('gameData');
-            
-            // Pequeno delay para garantir que a atualização seja concluída
-            setTimeout(() => {
-          window.location.href = 'lobby.html';
-            }, 100);
-          } catch (error) {
-          console.error('Erro ao encerrar sessão:', error);
-            // Limpar dados mesmo em caso de erro
-            localStorage.removeItem('currentRoom');
-            localStorage.removeItem('gameData');
-          window.location.href = 'lobby.html';
-          }
-      });
-      
-        lobbyBtn.addEventListener('click', async () => {
-        if (confirm('Tem certeza que deseja voltar ao lobby? Se o jogo ainda estiver em andamento, o oponente será declarado vencedor.')) {
-          if (!gameFinished) {
-              try {
-                await update(roomRef, {
-              gameState: {
-                winner: opponentPlayerIndex,
-                endTime: new Date().toISOString()
-              }
-            });
-              } catch (error) {
-                console.error('Erro ao atualizar vencedor:', error);
-              }
-          }
-          window.location.href = 'lobby.html';
-        }
-      });
-        
-        // Configurar tabs do histórico
-        const historyTabs = document.querySelectorAll('.history-tab');
-        const historySections = document.querySelectorAll('.history-section');
-
-        historyTabs.forEach(tab => {
-          tab.addEventListener('click', () => {
-            const targetTab = tab.dataset.tab;
-            
-            // Atualizar tabs ativas
-            historyTabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            
-            // Atualizar seções visíveis
-            historySections.forEach(section => {
-              section.classList.remove('active');
-              if (section.id === `${targetTab}HistorySection`) {
-                section.classList.add('active');
-              }
-            });
-          });
-        });
-        
-        // Configurar tabs do último palpite
-        const lastGuessTabs = document.querySelectorAll('.last-guess-tab');
-        const lastGuessContents = document.querySelectorAll('.last-guess-content');
-
-        lastGuessTabs.forEach(tab => {
-          tab.addEventListener('click', () => {
-            const targetTab = tab.dataset.tab;
-            
-            // Atualizar tabs ativas
-            lastGuessTabs.forEach(t => t.classList.remove('active'));
-            tab.classList.add('active');
-            
-            // Atualizar conteúdos visíveis
-            lastGuessContents.forEach(content => {
-              content.classList.remove('active');
-              if (content.id === `${targetTab}LastGuessContent`) {
-                content.classList.add('active');
-              }
-            });
-          });
-        });
-        
-      } catch (error) {
-        console.error('Erro ao inicializar o jogo:', error);
-        alert('Erro ao inicializar o jogo: ' + error.message);
-      }
+    registerKonami({
+      onActivate: () => toast('Modo CRT intensificado.', { tone: 'success', durationMs: 1500 }),
+      onDeactivate: () => toast('Modo CRT padrão.', { tone: 'warn', durationMs: 1500 })
     });
+
+    // Presença: se a aba fechar, oponente vê via /presence.
+    const currentRoom = localStorage.getItem('currentRoom');
+    const userUid = localStorage.getItem('userUid');
+    if (currentRoom && userUid) {
+      get(ref(database, `rooms/${currentRoom}/players`)).then((snap) => {
+        const players = snap.val() || {};
+        const myIndex = Object.entries(players).find(([, uid]) => uid === userUid)?.[0];
+        if (myIndex) attachPresence(database, currentRoom, myIndex);
+      }).catch(() => {});
+    }
+
+    const tabsByGroup = (group) => {
+      const root = document.querySelector(`.tab-region[data-group="${group}"]`);
+      const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(root.querySelectorAll('.tabpanel'));
+      return { tabs, panels };
+    };
+
+    const dom = {
+      turnIndicator: document.getElementById('turnIndicator'),
+      myNumberDisplay: document.getElementById('myNumberDisplay'),
+      myLastGuessDisplay: document.getElementById('myLastGuessDisplay'),
+      myLastGuessResult: document.getElementById('myLastGuessResult'),
+      opponentLastGuessDisplay: document.getElementById('opponentLastGuessDisplay'),
+      opponentLastGuessResult: document.getElementById('opponentLastGuessResult'),
+      guessForm: document.getElementById('guessForm'),
+      guessInput: document.getElementById('guessInput'),
+      guessSubmit: document.getElementById('guessSubmit'),
+      myHistoryBody: document.getElementById('myHistoryBody'),
+      opponentHistoryBody: document.getElementById('opponentHistoryBody'),
+      newGameBtn: document.getElementById('newGameBtn'),
+      endSessionBtn: document.getElementById('endSessionBtn'),
+      lobbyBtn: document.getElementById('lobbyBtn'),
+      modalNewGameBtn: document.getElementById('modalNewGameBtn'),
+      modalEndSessionBtn: document.getElementById('modalEndSessionBtn'),
+      gameEndModal: document.getElementById('gameEndModal'),
+      winnerName: document.getElementById('winnerName'),
+      gameDuration: document.getElementById('gameDuration'),
+      adminSection: document.getElementById('adminSection'),
+      adminCandidates: document.getElementById('adminCandidates'),
+      adminSuggestion: document.getElementById('adminSuggestion'),
+      sfxToggle: document.getElementById('sfxToggle'),
+      historyTabs: tabsByGroup('history'),
+      lastGuessTabs: tabsByGroup('last-guess')
+    };
+
+    startGame({ database, dom });
   </script>
 </body>
-</html> 
+</html>

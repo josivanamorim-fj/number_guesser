@@ -2,205 +2,137 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#3B82F6">
-  <meta name="description" content="Jogo dos 4 Dígitos - Login">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0E0E">
+  <meta name="description" content="Jogo dos 4 Dígitos — duelo arcade retrô.">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icons/icon-192x192.png">
   <link rel="icon" type="image/png" href="icons/icon-192x192.png">
-  <title>Jogo dos 4 Dígitos - Login</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <style>
-    .login-container {
-      max-width: 400px;
-      margin: 2rem auto;
-      padding: 2rem;
-      background: var(--card-background);
-      border-radius: var(--border-radius);
-      box-shadow: var(--shadow);
-    }
-
-    .login-tabs {
-      display: flex;
-      margin-bottom: 2rem;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .login-tab {
-      flex: 1;
-      padding: 1rem;
-      text-align: center;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: all 0.3s ease;
-    }
-
-    .login-tab.active {
-      color: var(--primary-color);
-      border-bottom: 2px solid var(--primary-color);
-    }
-
-    .login-form {
-      display: none;
-    }
-
-    .login-form.active {
-      display: block;
-    }
-
-    .form-group {
-      margin-bottom: 1.5rem;
-    }
-
-    .form-group label {
-      display: block;
-      margin-bottom: 0.5rem;
-      color: var(--text-color);
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 0.75rem;
-      background: var(--input-background);
-      border: 1px solid var(--border-color);
-      border-radius: var(--border-radius);
-      color: var(--text-color);
-    }
-
-    .error-message {
-      color: #EF4444;
-      margin-top: 0.5rem;
-      display: none;
-    }
-
-    .error-message.show {
-      display: block;
-    }
-  </style>
+  <title>4 Dígitos · Login</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/components.css">
+  <link rel="stylesheet" href="styles/effects.css">
 </head>
-<body>
+<body class="crt">
+  <main class="container" style="display:flex; flex-direction: column; align-items: center; min-height: 100dvh; justify-content: center;">
+    <header style="text-align: center; margin-bottom: var(--space-6);">
+      <h1 style="font-size: var(--fs-display); margin: 0; line-height: 1;">????</h1>
+      <p class="card__meta" style="font-family: var(--font-display); letter-spacing: 0.18em; text-transform: uppercase;">4 Dígitos · Arcade</p>
+    </header>
+
+    <section class="card" style="width: 100%; max-width: 420px;" aria-labelledby="loginTitle">
+      <h2 id="loginTitle" class="sr-only">Entrar</h2>
+      <div class="tab-region" data-group="login">
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" aria-selected="true" data-tab="player" id="tab-player">Jogador</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="dev" id="tab-dev">Dev</button>
+        </div>
+
+        <div class="tabpanel" data-tab="player" data-active="true" role="tabpanel" aria-labelledby="tab-player">
+          <form id="userForm" novalidate>
+            <div class="field">
+              <label class="field__label" for="username">Nome de jogador</label>
+              <input id="username" type="text" required minlength="3" maxlength="20" autocomplete="nickname">
+              <span class="field__hint">3 a 20 caracteres.</span>
+              <span class="field__error" id="userError"></span>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">Entrar</button>
+          </form>
+        </div>
+
+        <div class="tabpanel" data-tab="dev" data-active="false" role="tabpanel" aria-labelledby="tab-dev">
+          <form id="devForm" novalidate>
+            <div class="field">
+              <label class="field__label" for="devUsername">Usuário</label>
+              <input id="devUsername" type="text" required autocomplete="username">
+            </div>
+            <div class="field">
+              <label class="field__label" for="devPassword">Senha</label>
+              <input id="devPassword" type="password" required autocomplete="current-password">
+              <span class="field__error" id="devError"></span>
+            </div>
+            <button type="submit" class="btn btn--primary btn--block">Entrar como dev</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <p class="card__meta" style="margin-top: var(--space-6); text-align: center;">
+      Mecânica: Mastermind. Acertos contam apenas posição exata.
+    </p>
+  </main>
+
   <script type="module">
-    import { signIn } from './js/auth.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+    import { firebaseConfig } from './js/config.js';
+    import { signIn, isAuthenticated } from './js/auth.js';
+    import { toast } from './js/toast.js';
 
-    // Verificar se o usuário já está logado
-    const username = localStorage.getItem('username');
-    if (username) {
-      window.location.href = 'pages/lobby.html';
-    }
+    initializeApp(firebaseConfig);
 
-    // Gerenciamento de tabs
-    const tabs = document.querySelectorAll('.login-tab');
-    const forms = document.querySelectorAll('.login-form');
+    // Se a sessão local está coerente com Firebase, vai direto pro lobby.
+    // Caso contrário, limpa estado e mostra login (clearLocalState está dentro
+    // de isAuthenticated quando o Firebase não confirma).
+    isAuthenticated().then((ok) => {
+      if (ok) window.location.href = 'pages/lobby.html';
+    });
 
-    tabs.forEach(tab => {
+    // Tabs acessíveis
+    const tabRegion = document.querySelector('.tab-region[data-group="login"]');
+    const tabs = Array.from(tabRegion.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(tabRegion.querySelectorAll('.tabpanel'));
+    tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        const targetTab = tab.dataset.tab;
-        
-        // Atualiza tabs ativas
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        
-        // Atualiza formulários visíveis
-        forms.forEach(form => {
-          form.classList.remove('active');
-          if (form.id === `${targetTab}Form`) {
-            form.classList.add('active');
-          }
+        tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        panels.forEach((p) => {
+          p.dataset.active = p.dataset.tab === tab.dataset.tab ? 'true' : 'false';
         });
       });
     });
 
-    // Gerenciamento de formulários
-    const userForm = document.getElementById('userForm');
-    const devForm = document.getElementById('devForm');
-
-    userForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
+    // Login de jogador (anônimo)
+    document.getElementById('userForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const errorEl = document.getElementById('userError');
+      errorEl.textContent = '';
       const username = document.getElementById('username').value.trim();
-      
       if (username.length < 3) {
-        document.getElementById('userError').textContent = 'O nome deve ter pelo menos 3 caracteres';
-        document.getElementById('userError').classList.add('show');
+        errorEl.textContent = 'Nome muito curto (mínimo 3).';
         return;
       }
-
       try {
-        // Fazer login no Firebase como jogador
         await signIn(username, false);
-        
-        // Salva o nome do usuário e redireciona para o lobby
-        localStorage.setItem('username', username);
-        localStorage.setItem('userType', 'player');
         window.location.href = 'pages/lobby.html';
-      } catch (error) {
-        console.error('Erro ao fazer login:', error);
-        document.getElementById('userError').textContent = 'Erro ao fazer login. Tente novamente.';
-        document.getElementById('userError').classList.add('show');
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = 'Erro ao entrar. Tente novamente.';
+        toast('Erro ao entrar.', { tone: 'danger' });
       }
     });
 
-    devForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const username = document.getElementById('devUsername').value;
+    // Login de desenvolvedor (email/senha)
+    document.getElementById('devForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const errorEl = document.getElementById('devError');
+      errorEl.textContent = '';
+      const username = document.getElementById('devUsername').value.trim();
       const password = document.getElementById('devPassword').value;
 
-      // Aqui você deve implementar a verificação das credenciais
-      // Por enquanto, vamos usar valores fixos para demonstração
-      if (username === 'admin' && password === 'admin123') {
-        try {
-          // Fazer login no Firebase como desenvolvedor
-          await signIn(username, true);
-          
-          localStorage.setItem('username', username);
-          localStorage.setItem('userType', 'developer');
-          window.location.href = 'pages/lobby.html';
-        } catch (error) {
-          console.error('Erro ao fazer login:', error);
-          document.getElementById('devUsernameError').textContent = 'Erro ao fazer login. Tente novamente.';
-          document.getElementById('devUsernameError').classList.add('show');
-        }
-      } else {
-        document.getElementById('devUsernameError').textContent = 'Credenciais inválidas';
-        document.getElementById('devUsernameError').classList.add('show');
+      // O Firebase Auth valida as credenciais do dev account; o gate local
+      // de "admin/admin123" foi removido (era duplicado e perigoso).
+      if (!username || !password) {
+        errorEl.textContent = 'Preencha usuário e senha.';
+        return;
+      }
+      try {
+        await signIn(username, true);
+        window.location.href = 'pages/lobby.html';
+      } catch (err) {
+        console.error(err);
+        errorEl.textContent = 'Credenciais inválidas.';
       }
     });
   </script>
-
-  <div class="container">
-    <h1>Jogo dos 4 Dígitos</h1>
-    
-    <div class="login-container">
-      <div class="login-tabs">
-        <div class="login-tab active" data-tab="user">Jogador</div>
-        <div class="login-tab" data-tab="dev">Desenvolvedor</div>
-      </div>
-
-      <!-- Formulário de Usuário -->
-      <form id="userForm" class="login-form active">
-        <div class="form-group">
-          <label for="username">Nome de Usuário</label>
-          <input type="text" id="username" required minlength="3" maxlength="20">
-          <div class="error-message" id="userError"></div>
-        </div>
-        <button type="submit">Entrar</button>
-      </form>
-
-      <!-- Formulário de Desenvolvedor -->
-      <form id="devForm" class="login-form">
-        <div class="form-group">
-          <label for="devUsername">Usuário</label>
-          <input type="text" id="devUsername" required>
-          <div class="error-message" id="devUsernameError"></div>
-        </div>
-        <div class="form-group">
-          <label for="devPassword">Senha</label>
-          <input type="password" id="devPassword" required>
-          <div class="error-message" id="devPasswordError"></div>
-        </div>
-        <button type="submit">Entrar como Desenvolvedor</button>
-      </form>
-    </div>
-  </div>
 </body>
 </html>

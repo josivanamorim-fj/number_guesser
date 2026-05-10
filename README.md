@@ -1,137 +1,89 @@
-# Jogo dos 4 Dígitos - PWA
+# 4 Dígitos · Arcade Retrô
 
-Um jogo de adivinhação de números com 4 dígitos, disponível como Progressive Web App (PWA).
+Jogo multiplayer de adivinhação de números de 4 dígitos, entregue como PWA com identidade visual arcade / CRT (verde fósforo, scanlines, áudio 8-bit gerado em runtime, easter eggs). Mecânica de Mastermind: cada jogador escolhe um número secreto e tenta adivinhar o do oponente — só posições exatas contam como acerto.
 
-## Configuração do PWA
+> Stack: Vanilla JS + Firebase (Realtime Database + Auth) + Service Worker. Sem build/bundle. `package.json` existe apenas para devDependencies (testes/deploy).
 
-Para que o PWA funcione corretamente, você precisa:
+## Setup
 
-1. Criar os ícones necessários:
-   - Crie uma pasta `icons` no diretório raiz
-   - Adicione dois ícones:
-     - `icon-192x192.png` (192x192 pixels)
-     - `icon-512x512.png` (512x512 pixels)
+```powershell
+npm install
+firebase login                     # uma vez, para deploy
+```
 
-2. Servir o aplicativo através de HTTPS:
-   - O PWA requer uma conexão segura
-   - Em desenvolvimento local, você pode usar `localhost`
+Crie `js/config.js` (gitignored) baseado em `.env.example`:
 
-3. Testar a instalação:
-   - Abra o aplicativo em um navegador compatível
-   - Você verá um banner de instalação ou um ícone na barra de endereços
-   - Clique para instalar o aplicativo em seu dispositivo
+```js
+export const firebaseConfig = {
+  apiKey: '…',
+  authDomain: '…',
+  databaseURL: '…',
+  projectId: '…',
+  storageBucket: '…',
+  messagingSenderId: '…',
+  appId: '…'
+};
+```
 
-## Publicação na Google Play Store
+## Comandos
 
-### Pré-requisitos
+```powershell
+npm run serve          # firebase serve em http://localhost:5000
+npm run emulator       # emulator suite (hosting+db+auth, UI em :4000)
 
-1. Uma conta de desenvolvedor Google Play (custo único de $25)
-2. Node.js instalado
-3. Java Development Kit (JDK) instalado
-4. Android Studio instalado
-5. Um domínio HTTPS para hospedar seu PWA
+npm run test           # unitários (Vitest + jsdom)
+npm run test:watch     # unitários em watch mode
+npm run test:e2e       # E2E Playwright (sobe emulator automaticamente)
+npm run test:e2e:ui    # E2E em modo interativo
+npm run test:smoke     # smoke pós-deploy (define SMOKE_URL)
 
-### Passo a Passo
+npm run icons          # regenera icons/*.png a partir do SVG
+npm run deploy         # firebase deploy --only hosting
+```
 
-1. **Hospedar o PWA**:
-   - Faça deploy do seu PWA em um domínio HTTPS
-   - Atualize o `host` no arquivo `twa-manifest.json` com seu domínio
+## Arquitetura
 
-2. **Instalar o Bubblewrap**:
-   ```bash
-   npm install -g @bubblewrap/cli
-   ```
+- `index.html` — login (jogador anônimo / dev com email-senha).
+- `pages/lobby.html` — criar e listar salas.
+- `pages/waiting.html` — definir número secreto. Vai para `game.html` quando ambos prontos.
+- `pages/game.html` — partida. Render via `js/game-engine.js`; lógica pura em `js/game-logic.js`.
+- `js/firebase-operations.js` — CRUD de sala, observers, transição `waiting → playing`.
+- `js/auth.js` — sign in/out e `isAuthenticated()` para gate de redirect.
+- `js/sfx.js`, `js/haptics.js`, `js/easter-eggs.js`, `js/toast.js` — camada estética e feedback.
+- `styles/{tokens,base,components,effects}.css` — design system arcade CRT, mobile-first, com `prefers-reduced-motion`.
+- `service-worker.js` — cache estático + estratégia network-first.
 
-3. **Gerar o APK**:
-   ```bash
-   bubblewrap init --manifest https://seu-dominio.com/manifest.json --icon icons/icon-512x512.png
-   bubblewrap build
-   ```
+Estado canônico vive em `rooms/{id}` no Realtime DB; `localStorage` guarda apenas `username`, `userType`, `userUid` e `currentRoom`.
 
-4. **Preparar a Play Store**:
-   - Acesse o [Google Play Console](https://play.google.com/console)
-   - Crie um novo aplicativo
-   - Preencha as informações básicas:
-     - Nome do aplicativo
-     - Descrição
-     - Categoria
-     - Classificação de conteúdo
-     - Política de privacidade
+## Identidade visual
 
-5. **Preparar os assets**:
-   - Screenshots do aplicativo
-   - Ícone de alta resolução
-   - Banner promocional
-   - Descrição detalhada
-   - Política de privacidade
+Paleta CRT (vide `styles/tokens.css`): `#0A0E0E` fundo profundo, `#7CFFB2` fósforo verde como ação, `#FFC857` âmbar como atenção, `#FF3D81` magenta como perigo. Tipografia: VT323 para display/dígitos, Inter para corpo. Scanlines e vinheta são opcionais via classe `crt` no `<body>` e respeitam `prefers-reduced-motion`.
 
-6. **Gerar o Bundle de App**:
-   ```bash
-   bubblewrap build --generateAppBundle
-   ```
+## Easter eggs
 
-7. **Enviar para revisão**:
-   - Faça upload do arquivo .aab gerado
-   - Preencha o formulário de classificação de conteúdo
-   - Envie para revisão
+- **Konami code** (↑↑↓↓←→←→BA) intensifica o modo CRT (toast confirma).
+- **Áudio 8-bit** desligado por padrão. Toggle pelo botão `♪` na partida.
+- Modo dev (login `admin` / senha cadastrada no Firebase Auth) habilita painel com candidatos restantes e sugestão minimax.
 
-### Requisitos da Play Store
+## Testes
 
-1. **Política de Privacidade**:
-   - Crie uma página de política de privacidade
-   - Inclua informações sobre coleta de dados
-   - Explique como os dados são usados
+- **Unitários** (`tests/unit/**`): cobrem lógica pura de `js/game-logic.js`, áudio (`sfx.js`), Konami (`easter-eggs.js`).
+- **E2E** (`tests/e2e/**`): login, lobby flow, multiplayer completo (2 contexts), regressão de bugs catalogados (SDK uniforme, service-worker sem `/script.js`, manifest válido, redirect prematuro).
+- **Smoke** (`tests/smoke/**`): valida URL pública pós-deploy (200, manifest, ícones, console limpo).
+- **CI**: `.github/workflows/ci.yml` (unit + e2e) e `.github/workflows/deploy.yml` (deploy → smoke automático).
 
-2. **Classificação de Conteúdo**:
-   - Preencha o questionário de classificação
-   - Forneça informações sobre conteúdo sensível
+## Deploy
 
-3. **Preços e Distribuição**:
-   - Defina se o app é gratuito ou pago
-   - Selecione os países de distribuição
-   - Configure preços (se aplicável)
+```powershell
+npm run deploy
+```
 
-4. **Conteúdo do App**:
-   - Screenshots de qualidade
-   - Vídeo promocional (opcional)
-   - Descrição clara e atraente
+A pipeline GitHub Actions empurra para Firebase Hosting em push para `main` e roda smoke contra a URL pública. Configure `FIREBASE_CONFIG_JSON` e `FIREBASE_SERVICE_ACCOUNT` como secrets do repositório.
 
-### Tempo de Revisão
+## Fora de escopo conhecido
 
-- A revisão inicial pode levar alguns dias
-- Mantenha-se atento ao e-mail para possíveis solicitações de ajustes
-- Após aprovado, o app estará disponível em algumas horas
+- Regras de segurança do Realtime DB (qualquer cliente autenticado lê/escreve qualquer sala).
+- Cleanup automático de salas órfãs (jogador desconectado deixa sala em `playing`).
+- Sistema de ranking / histórico de partidas.
 
-## Funcionalidades do PWA
-
-- Instalação na tela inicial
-- Funcionamento offline
-- Cache de recursos
-- Interface nativa
-- Atualizações automáticas
-
-## Tecnologias Utilizadas
-
-- HTML5
-- CSS3
-- JavaScript
-- Service Workers
-- Cache API
-- Web App Manifest
-
-## Desenvolvimento
-
-Para testar localmente:
-
-1. Clone o repositório
-2. Sirva os arquivos usando um servidor local (ex: `python -m http.server`)
-3. Acesse através de `localhost:8000`
-
-## Compatibilidade
-
-O PWA é compatível com os seguintes navegadores:
-- Chrome
-- Firefox
-- Edge
-- Safari (iOS)
-- Chrome para Android 
+Documentado em [`CLAUDE.md`](./CLAUDE.md) para futuros contributors.

@@ -3,3 +3,15 @@ node_modules/
 .DS_Store
 .env
 js/config.js
+
+# Test artifacts
+playwright-report/
+test-results/
+coverage/
+
+# Firebase emulator data/logs
+firebase-debug.log
+firestore-debug.log
+database-debug.log
+ui-debug.log
+.firebase/

@@ -1,0 +1,89 @@
+/*
+ * Design tokens — Arcade Retrô / CRT
+ * Single source of truth para cores, tipografia, espaçamentos e movimento.
+ * Nenhuma página deve usar valores hardcoded — sempre var(--token).
+ */
+
+:root {
+  /* Paleta — fósforo verde sobre tubo escuro, com âmbar e magenta como acentos */
+  --bg-deep: #0A0E0E;
+  --bg-shell: #11181A;
+  --bg-panel: #16201F;
+  --bg-input: #0E1414;
+
+  --fg-phosphor: #7CFFB2;
+  --fg-phosphor-soft: #4FE38C;
+  --fg-amber: #FFC857;
+  --fg-magenta: #FF3D81;
+  --fg-cyan: #4FE3D7;
+  --fg-text: #E6F5EC;
+  --fg-muted: #6E8278;
+  --fg-dim: #4A6660;
+
+  --signal-success: var(--fg-phosphor);
+  --signal-warn: var(--fg-amber);
+  --signal-danger: var(--fg-magenta);
+
+  --border-crt: rgba(124, 255, 178, 0.18);
+  --border-crt-strong: rgba(124, 255, 178, 0.42);
+  --border-amber: rgba(255, 200, 87, 0.32);
+
+  --shadow-crt: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --glow-soft: 0 0 6px rgba(124, 255, 178, 0.35);
+  --glow-strong: 0 0 18px rgba(124, 255, 178, 0.65), 0 0 4px rgba(124, 255, 178, 0.9);
+  --glow-amber: 0 0 12px rgba(255, 200, 87, 0.55);
+  --glow-magenta: 0 0 12px rgba(255, 61, 129, 0.55);
+
+  /* Tipografia — display em VT323 (curva CRT), corpo em Inter para legibilidade */
+  --font-display: 'VT323', 'Press Start 2P', 'Courier New', monospace;
+  --font-mono: 'VT323', 'Courier New', monospace;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Escala modular base 16px */
+  --fs-xs: 0.875rem;
+  --fs-sm: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.5rem;
+  --fs-xl: 2rem;
+  --fs-2xl: 3rem;
+  --fs-display: 4rem;
+
+  --lh-tight: 1.15;
+  --lh-normal: 1.5;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+
+  /* Espaçamentos em múltiplos de 4px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* Radius — arcade tem cantos vivos, mas mantemos sutil em superfícies */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* Touch targets mínimos (WCAG 2.5.5: 44px; nosso piso: 48px) */
+  --tap-min: 48px;
+
+  /* Motion — todas as durações respeitam prefers-reduced-motion via base.css */
+  --motion-fast: 120ms;
+  --motion-base: 220ms;
+  --motion-slow: 420ms;
+  --easing-crt: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Z-index */
+  --z-base: 1;
+  --z-sticky: 50;
+  --z-toast: 100;
+  --z-modal: 200;
+}

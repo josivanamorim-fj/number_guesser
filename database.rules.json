@@ -1,0 +1,89 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "rooms": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+
+      "$roomId": {
+        ".validate": "newData.val() === null || newData.hasChildren(['name', 'creator', 'players', 'status'])",
+
+        "id": {
+          ".validate": "newData.isString()"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20"
+        },
+        "creator": {
+          ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
+        },
+        "created": {
+          ".validate": "newData.isString()"
+        },
+        "status": {
+          ".validate": "newData.isString() && (newData.val() === 'waiting' || newData.val() === 'playing')"
+        },
+        "gameStarted": {
+          ".validate": "newData.isString()"
+        },
+        "currentTurn": {
+          ".validate": "newData.val() === null || (newData.isString() && (newData.val() === '0' || newData.val() === '1'))"
+        },
+
+        "players": {
+          ".validate": "newData.hasChild('0')",
+          "0": {
+            ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
+          },
+          "1": {
+            ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === auth.uid)"
+          },
+          "$other": { ".validate": false }
+        },
+
+        "playerNumbers": {
+          "$index": {
+            ".validate": "newData.val() === null || (newData.isString() && newData.val().matches(/^\\d{4}$/))"
+          }
+        },
+
+        "playerStatus": {
+          "$index": {
+            ".validate": "newData.val() === null || newData.isString()"
+          }
+        },
+
+        "gameState": {
+          ".validate": "newData.val() === null || newData.hasChildren()",
+          "winner": {
+            ".validate": "newData.val() === null || newData.val() === '0' || newData.val() === '1'"
+          },
+          "startTime": { ".validate": "newData.val() === null || newData.isString()" },
+          "endTime":   { ".validate": "newData.val() === null || newData.isString()" },
+          "currentTurn": {
+            ".validate": "newData.val() === null || (newData.isString() && (newData.val() === '0' || newData.val() === '1'))"
+          },
+          "guesses": {
+            "$playerIdx": {
+              "$guessIdx": {
+                ".validate": "newData.hasChildren(['number', 'hits'])",
+                "number": { ".validate": "newData.isString() && newData.val().matches(/^\\d{4}$/)" },
+                "hits":   { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4" },
+                "timestamp": { ".validate": "newData.val() === null || newData.isString()" },
+                "$other": { ".validate": false }
+              }
+            }
+          }
+        },
+
+        "presence": {
+          "$index": {
+            ".validate": "newData.val() === null || newData.isBoolean() || newData.isNumber()"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,21 +1,27 @@
 {
   "name": "Jogo dos 4 Dígitos",
   "short_name": "4 Dígitos",
-  "description": "Um jogo de adivinhação de números com 4 dígitos",
+  "description": "Adivinhe o número de 4 dígitos do oponente — duelo arcade retrô.",
+  "lang": "pt-BR",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0F172A",
-  "theme_color": "#3B82F6",
+  "orientation": "portrait",
+  "background_color": "#0A0E0E",
+  "theme_color": "#0A0E0E",
+  "categories": ["games", "puzzle"],
   "icons": [
     {
       "src": "icons/icon-192x192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "icons/icon-512x512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
-} 
+}

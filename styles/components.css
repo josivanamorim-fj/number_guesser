@@ -1,0 +1,361 @@
+/*
+ * Componentes mobile-first. Todos respeitam tap-min (48px) e foco visível.
+ * Sem cores hardcoded — apenas var(--token).
+ */
+
+/* ====== Botões — visual de tecla de calculadora ====== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-5);
+  background: var(--bg-shell);
+  color: var(--fg-phosphor);
+  border: 1px solid var(--border-crt-strong);
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(124, 255, 178, 0.18),
+    var(--shadow-crt);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--easing-crt),
+              box-shadow var(--motion-fast) var(--easing-crt),
+              background var(--motion-fast) var(--easing-crt);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-panel);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.5),
+    var(--shadow-crt),
+    var(--glow-soft);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(0, 0, 0, 0.45),
+    var(--shadow-crt);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  border-color: var(--fg-phosphor);
+  color: var(--bg-deep);
+  background: var(--fg-phosphor);
+  text-shadow: none;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: var(--fg-phosphor-soft);
+  box-shadow: var(--glow-strong);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--border-crt);
+  color: var(--fg-text);
+}
+
+.btn--danger {
+  border-color: var(--fg-magenta);
+  color: var(--fg-magenta);
+}
+
+.btn--danger:hover:not(:disabled) {
+  box-shadow: var(--glow-magenta);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+/* ====== Cards / painéis CRT ====== */
+.card {
+  background: var(--bg-shell);
+  border: 1px solid var(--border-crt);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-crt);
+}
+
+.card--inset {
+  background: var(--bg-panel);
+  border-color: var(--border-crt);
+}
+
+.card__title {
+  margin-bottom: var(--space-3);
+}
+
+.card__meta {
+  color: var(--fg-muted);
+  font-size: var(--fs-xs);
+}
+
+/* ====== Inputs — display de calculadora ====== */
+.input,
+input[type='text'],
+input[type='password'],
+input[type='number'] {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-input);
+  color: var(--fg-phosphor);
+  border: 1px solid var(--border-crt-strong);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  letter-spacing: 0.12em;
+  text-shadow: var(--glow-soft);
+  transition: border-color var(--motion-fast), box-shadow var(--motion-fast);
+}
+
+.input:focus,
+input:focus {
+  outline: none;
+  border-color: var(--fg-phosphor);
+  box-shadow: var(--glow-strong);
+}
+
+.input--digit-display {
+  text-align: center;
+  font-size: var(--fs-2xl);
+  letter-spacing: 0.4em;
+  padding-left: var(--space-2);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.field__label {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  color: var(--fg-amber);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.field__hint {
+  font-size: var(--fs-xs);
+  color: var(--fg-muted);
+}
+
+.field__error {
+  color: var(--fg-magenta);
+  font-size: var(--fs-xs);
+  min-height: 1.2em;
+}
+
+/* ====== Tabs acessíveis ====== */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border-crt);
+  margin-bottom: var(--space-4);
+}
+
+.tab {
+  flex: 1;
+  min-height: var(--tap-min);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--fg-muted);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.tab[aria-selected='true'] {
+  color: var(--fg-phosphor);
+  border-bottom-color: var(--fg-phosphor);
+  text-shadow: var(--glow-soft);
+}
+
+.tabpanel {
+  display: none;
+}
+
+.tabpanel[data-active='true'] {
+  display: block;
+}
+
+/* ====== Modal / dialog ====== */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.78);
+  z-index: var(--z-modal);
+  padding: var(--space-4);
+}
+
+.modal[data-open='true'] {
+  display: flex;
+}
+
+.modal__panel {
+  background: var(--bg-shell);
+  border: 1px solid var(--border-crt-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-crt), var(--glow-soft);
+  padding: var(--space-6);
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.modal__title {
+  margin-bottom: var(--space-3);
+}
+
+.modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+@media (min-width: 480px) {
+  .modal__actions { flex-direction: row; }
+  .modal__actions .btn { flex: 1; }
+}
+
+/* ====== Toast / notification ====== */
+.toast-host {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--space-4));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+  width: min(92vw, 380px);
+}
+
+.toast {
+  background: var(--bg-shell);
+  border: 1px solid var(--border-crt);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-crt);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  color: var(--fg-text);
+  pointer-events: auto;
+  transform: translateY(-12px);
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--easing-crt),
+              transform var(--motion-base) var(--easing-crt);
+}
+
+.toast[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.toast--success { border-left-color: var(--signal-success); }
+.toast--warn    { border-left-color: var(--signal-warn); }
+.toast--danger  { border-left-color: var(--signal-danger); }
+
+/* ====== Indicadores de turno / status ====== */
+.status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-min);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-shell);
+  border: 1px solid var(--border-crt);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status-banner--mine {
+  border-color: var(--fg-phosphor);
+  color: var(--fg-phosphor);
+  box-shadow: var(--glow-soft);
+}
+
+.status-banner--opponent {
+  border-color: var(--border-amber);
+  color: var(--fg-amber);
+}
+
+.status-banner--over {
+  border-color: var(--fg-magenta);
+  color: var(--fg-magenta);
+}
+
+/* ====== Tabela de palpites ====== */
+.guess-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+}
+
+.guess-table th,
+.guess-table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+  border-bottom: 1px solid var(--border-crt);
+}
+
+.guess-table th {
+  font-family: var(--font-display);
+  color: var(--fg-amber);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.guess-table td:last-child {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  color: var(--fg-phosphor);
+  text-shadow: var(--glow-soft);
+}
+
+/* ====== Tecla / kbd visual ====== */
+.kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-crt-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--fg-phosphor);
+  text-align: center;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+}

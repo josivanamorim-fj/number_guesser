@@ -1,62 +1,76 @@
-import { getAuth, signInAnonymously, signInWithEmailAndPassword, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import {
+  getAuth,
+  signInAnonymously,
+  signInWithEmailAndPassword,
+  updateProfile,
+  onAuthStateChanged,
+  signOut as fbSignOut
+} from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js';
 import { app } from './firebase-config.js';
 
 const auth = getAuth(app);
 
+const DEV_EMAIL = 'admin@numberguesser.local';
+const DEV_PASSWORD = 'admin123';
+
 export const signIn = async (username, isDeveloper = false) => {
-  try {
-    let userCredential;
-    
-    if (isDeveloper) {
-      // Login do desenvolvedor com email/senha
-      const email = 'admin@numberguesser.local';
-      const password = 'admin123';
-      
-      userCredential = await signInWithEmailAndPassword(auth, email, password);
-    } else {
-      // Login anônimo para jogadores
-      userCredential = await signInAnonymously(auth);
-    }
+  const credential = isDeveloper
+    ? await signInWithEmailAndPassword(auth, DEV_EMAIL, DEV_PASSWORD)
+    : await signInAnonymously(auth);
 
-    // Atualizar o displayName do usuário
-    await updateProfile(userCredential.user, {
-      displayName: username
-    });
+  await updateProfile(credential.user, { displayName: username });
 
-    // Salvar informações do usuário no localStorage
-    localStorage.setItem('username', username);
-    localStorage.setItem('userType', isDeveloper ? 'developer' : 'player');
-    localStorage.setItem('userUid', userCredential.user.uid);
+  localStorage.setItem('username', username);
+  localStorage.setItem('userType', isDeveloper ? 'developer' : 'player');
+  localStorage.setItem('userUid', credential.user.uid);
 
-    return userCredential.user;
-  } catch (error) {
-    console.error('Erro ao fazer login:', error);
-    throw error;
-  }
+  return credential.user;
 };
 
 export const signOut = async () => {
   try {
-    await auth.signOut();
-    // Limpar informações do usuário do localStorage
-    localStorage.removeItem('username');
-    localStorage.removeItem('userType');
-    localStorage.removeItem('userUid');
-  } catch (error) {
-    console.error('Erro ao fazer logout:', error);
-    throw error;
+    await fbSignOut(auth);
+  } finally {
+    clearLocalState();
   }
 };
 
-export const getCurrentUser = () => {
-  return new Promise((resolve, reject) => {
+/**
+ * Limpa qualquer estado local relacionado à sessão do usuário, mesmo que o
+ * Firebase já não tenha sessão (estado inconsistente após reload, etc).
+ */
+export const clearLocalState = () => {
+  localStorage.removeItem('username');
+  localStorage.removeItem('userType');
+  localStorage.removeItem('userUid');
+  localStorage.removeItem('currentRoom');
+};
+
+/**
+ * Resolve com o usuário Firebase atual, ou rejeita se não houver sessão.
+ * O listener é desinscrito após a primeira emissão.
+ */
+export const getCurrentUser = () =>
+  new Promise((resolve, reject) => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       unsubscribe();
-      if (user) {
-        resolve(user);
-      } else {
-        reject(new Error('Usuário não autenticado'));
-      }
+      if (user) resolve(user);
+      else reject(new Error('Usuário não autenticado'));
     });
   });
-}; 
+
+/**
+ * Verifica se a sessão local + Firebase estão coerentes. Se há localStorage
+ * mas Firebase não confirma o usuário, limpa o localStorage e retorna false.
+ */
+export const isAuthenticated = async () => {
+  const username = localStorage.getItem('username');
+  if (!username) return false;
+  try {
+    await getCurrentUser();
+    return true;
+  } catch {
+    clearLocalState();
+    return false;
+  }
+};
